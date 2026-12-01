@@ -1,7 +1,7 @@
 // Everything you'd want to edit on the About, Contact, and Media screens lives here.
 // Projects live in src/content/projects (one markdown file each).
 
-export type ModelKind = 'gear' | 'logo' | 'phone' | 'cartridge' | 'tv' | 'controller' | 'ipod';
+export type ModelKind = 'gear' | 'logo' | 'phone' | 'cartridge' | 'tv' | 'controller' | 'ipod' | 'books';
 
 // Home menu (desktop): the 3D object that floats on the screen while each line is highlighted.
 // Stand-in kinds: gear, phone, cartridge, tv. For your own, drop a .glb in public/models/ and set `file`.
@@ -24,7 +24,7 @@ export const projectCategories: {
   accent2: string;
   onAccent: string;
   bg: [string, string];
-  theme: 'xbox' | 'ipod'; // which look the screen takes on (see "Projects themes" in global.css)
+  theme: 'xbox' | 'ipod' | 'terminal'; // which look the screen takes on (see "Projects themes" in global.css)
   model: { kind: ModelKind; file?: string; rotate?: [number, number, number]; tint?: string; textures?: string; sway?: boolean };
 }[] = [
   {
@@ -46,6 +46,16 @@ export const projectCategories: {
     bg: ['#f4f6f9', '#d5dae2'], // white to light silver
     theme: 'ipod',
     model: { kind: 'ipod', sway: true },
+  },
+  {
+    key: 'study',
+    label: 'Study',
+    accent: '#ffb627', // amber highlight bar
+    accent2: '#ff8a1f', // warm orange: glow, mesh, outlines
+    onAccent: '#2a1400', // dark brown text on the highlight bar
+    bg: ['#3a1a04', '#b5620f'], // warm desk-lamp field: deep brown to glowing amber
+    theme: 'terminal',
+    model: { kind: 'books' }, // procedural stand-in: a stack of textbooks
   },
 ];
 
@@ -79,8 +89,10 @@ export const site = {
 // Media screen: each entry is one TV channel. `youtube` is the video ID, the part after
 // "watch?v=" in a YouTube link. Order here is channel order.
 export const channels = [
-  { title: 'Featured video', youtube: '3B2hVhSHd-s' },
-  // Stand-ins (Blender Foundation open movies). Replace with your own videos.
-  { title: 'Sintel (stand-in)', youtube: 'eRsGyueVLvQ' },
-  { title: 'Tears of Steel (stand-in)', youtube: 'R6MlUcmOul8' },
+  { title: 'Interstellar / Docking Scene', youtube: 'v2H1s9gj5DA' },
+  { title: 'A$AP Rocky / Been Around the World', youtube: 'ceS4deDMR5s' },
+  { title: 'There Is No Tomorrow', youtube: 'elmJQTKLC6c' },
+  { title: 'No Country for Old Men / The Coin Toss', youtube: 'ZY0DG8rUnCA' },
+  { title: 'Breaking Bad / Jesse Burns the Money', youtube: 'Ij_2rQCZFtY' },
+  { title: 'Dirty Harry / Ending Shootout', youtube: 'bka91o2d-g0' },
 ];

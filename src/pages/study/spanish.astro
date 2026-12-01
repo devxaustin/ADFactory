@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import StudyApp from '../../components/StudyApp.astro';
+import { spanish } from '../../data/study/spanish';
+---
+
+<Base title="Spanish Lab | Austin Devereux Jr." description={spanish.tagline} current="projects">
+  <StudyApp deck={spanish} />
+</Base>

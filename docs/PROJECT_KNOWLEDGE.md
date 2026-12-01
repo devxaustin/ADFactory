@@ -2,7 +2,7 @@
 
 Living reference for how the site works, why it is built this way, and what has bitten us before. For the day-to-day status and to-do list, see the Current State note in the vault. This file is for knowledge that should survive across sessions and machines. Add new findings at the bottom of the relevant section.
 
-Last updated: 2026-11-13 (after the mobile pass, the About overhaul with the 3D logo and intro, and the Projects carousel).
+Last updated: 2026-12-01 (Study category and study engine; earlier: 2026-11-13 (after the mobile pass, the About overhaul with the 3D logo and intro, and the Projects carousel)).
 
 ## 1. Concept and non-negotiables
 
@@ -16,7 +16,7 @@ Last updated: 2026-11-13 (after the mobile pass, the About overhaul with the 3D 
 
 ## 2. Stack and layout
 
-- Astro (static), base path `/ADFactory`, plain CSS, small TypeScript scripts, three.js. Repo `devxaustin/ADFactory`, GitHub Pages.
+- Astro (static), served at the root of the custom domain devxaustin.com (no base path; it was `/ADFactory` before the domain moved), plain CSS, small TypeScript scripts, three.js. Repo `devxaustin/ADFactory`, GitHub Pages.
 - Monkey Island (Phaser game) lives in `games/monkey-island`, is built by `npm run build` into `public/monkey-island/`, and is served at `/monkey-island/`.
 - Key files:
   - `src/data/site.ts`: editable content, 3D model slots, `projectCategories` (themes, colours, models).
@@ -67,6 +67,23 @@ Last updated: 2026-11-13 (after the mobile pass, the About overhaul with the 3D 
 ### 3.6 CRT layer
 - Pixel grid, scanlines, RGB fringing, glare, vignette, rolling band, flicker, static noise (`crt.css`, `static.ts`). `burst(canvas, n)` fires a static burst on screen changes.
 - Game has its own copy of the effect (`games/monkey-island/crt.css`). `?crt=0` turns it off.
+
+### 3.7 Study tools (`src/scripts/study.ts`)
+- Projects has a third category, **Study** (amber `terminal` theme, procedural stack-of-books model `kind: 'books'`). Entries: Python Lab (`/study/python/`) and Security+ V8 Lab (`/study/security-plus/`, deck in `src/data/study/security-plus.ts`: 77 cards, 43 questions, 9 drills, topics = the five SY0-801 domains with exam weights) and Spanish Lab (`/study/spanish/`, 50 cards, 27 questions, 9 drills incl. a Canarian Spanish topic) are all in production.
+- One engine drives every tool. A tool is a `Deck` (`src/data/study/types.ts`): `topics`, `cards`, `quiz`, `exercises`. Content only, no code. A page is three lines: `src/pages/study/<name>.astro` renders `<StudyApp deck={...} />` inside `Base`.
+- `StudyApp.astro` embeds the deck as JSON (`#deck`) and sets `html[data-pane='projects'][data-proj-cat='study'][data-proj-theme='terminal'][data-study]`. **Lab look (Austin's call, Dec 1): the Projects > Study category stays amber, but entering a lab switches to a white screen with black ink and bright marker colours** (yellow, cyan, pink, lime, orange) for important information, with brutalist hard shadows. Styles live in `src/styles/study.css`. Its variable block uses `html[data-study][data-pane][data-proj-theme]` so it beats the amber `terminal` block in global.css. Wrap key terms in deck text with `**double asterisks**` to get the yellow marker.
+- Views (hash routed, `#dash #cards #quiz #ex`): dashboard (streak, due cards, quiz accuracy, per-topic readiness), flashcards (Leitner boxes, intervals 10 min / 1 / 3 / 7 / 16 / 35 / 80 days, 12 new cards per session, keys Space and 1-3), quiz (10 per round, missed and unseen first, shuffled choices, keys 1-9 and Enter), exercises.
+- Exercise kinds: `python` (code plus assert tests), `type` (typed answers, `loose` ignores accents and case, meant for Spanish conjugations) and `match` (term to definition, meant for Security+ PBQ style).
+- Python runs in **Pyodide 0.29.5 from jsDelivr inside a Web Worker**. It loads on demand (about 10 MB, then cached), warms up when the Exercises tab opens, and runs are killed after 8 s (an infinite loop terminates the worker and a fresh one starts). No API, no cost.
+- Progress is `localStorage['adf-study-<deck id>']`, so keep deck ids stable. Card, question and exercise ids must be unique within a deck.
+- Typed drills with `loose: true` ignore accents, case, `$` and commas. A right answer typed without its accent passes and shows the accented spelling in green.
+
+### 3.8 Projects background scenes (Base.astro + end of global.css)
+- The old drifting diamond mesh is gone. Its `background-position` animation repainted the whole screen every frame, so it had been switched off, which left the backgrounds static.
+- Each `.proj-layer` (one per category) now holds its own scene, picked by `data-theme`: **xbox** (glow blobs, a perspective grid floor rolling toward the viewer, light streaks), **ipod** (soundwave rings from the player, silver sheen, equalizer along the bottom), **terminal** (pulsing desk-lamp glow, study words drifting up, masked out of the centre column).
+- Rule: animate only `transform` and `opacity` so it stays on the GPU. Only the highlighted category's layer runs; the others are `animation-play-state: paused`. Phones drop about half the elements; reduced motion stops everything.
+- Positions for the equalizer and the drifting words come from a seeded random in Base.astro, so builds are stable. Study background was brightened (`bg` in site.ts, `--bg-floor`).
+- New category theme = add a block in Base.astro for its `theme` plus `.fx-*` CSS.
 
 ## 4. Design decisions and why
 

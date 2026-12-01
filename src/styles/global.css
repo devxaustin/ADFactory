@@ -583,6 +583,30 @@ html[data-pane='projects'][data-proj-theme='ipod'] .hud,
 html[data-pane='projects'][data-proj-theme='ipod'] .osd {
   text-shadow: none;
 }
+/* 'terminal' (Study): amber phosphor on a dark desk-lamp field */
+html[data-pane='projects'][data-proj-theme='terminal'] {
+  --ph-rgb: 255 228 186; /* warm amber-white phosphor */
+  --ph: rgb(var(--ph-rgb));
+  --ph-dim: rgb(var(--ph-rgb) / 0.72);
+  --ph-faint: rgb(var(--ph-rgb) / 0.24);
+  --hl-top: #ffd36a;
+  --hl-bot: #f29a12;
+  --hl-shine: rgb(255 240 200 / 0.6);
+  --hl-shade: rgb(90 40 0 / 0.5);
+  --row-top: rgb(150 82 20 / 0.72);
+  --row-bot: rgb(52 24 4 / 0.88);
+  --row-shine: rgb(255 210 140 / 0.4);
+  --row-shade: rgb(0 0 0 / 0.5);
+  --panel-top: rgb(96 50 10 / 0.62);
+  --panel-bot: rgb(22 10 2 / 0.84);
+  --chip-lo: rgb(40 18 0);
+  --chip-sel-hi: #fff1c8;
+  --chip-sel-mid: #b3620a;
+  --stripe-dark: #221002;
+  --hover-ink: #1f0e00;
+  --wash-floor: #070300;
+  --mesh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='70'%3E%3Cpath d='M0 0L60 35L120 0M0 70L60 35L120 70' fill='none' stroke='%23ffa53a' stroke-width='1.2'/%3E%3C/svg%3E");
+}
 .pane.pj {
   padding: 0;
 }
@@ -645,7 +669,8 @@ html[data-pane='projects'] .proj-bg {
     linear-gradient(160deg, var(--bg-b) 0%, var(--bg-a) 55%, var(--bg-floor, #010a02) 100%);
 }
 html[data-proj-cat='games'] .proj-layer[data-cat='games'],
-html[data-proj-cat='music'] .proj-layer[data-cat='music'] {
+html[data-proj-cat='music'] .proj-layer[data-cat='music'],
+html[data-proj-cat='study'] .proj-layer[data-cat='study'] {
   opacity: 1;
 }
 .proj-layer[data-cat='music'] {
@@ -2814,4 +2839,284 @@ html.intro-hold .monitor .osd {
 }
 @media (prefers-reduced-motion: reduce) {
   .pane[data-pane='about'] .model-stage::before { animation: none; }
+}
+
+/* Study orb skin (both layouts) */
+html[data-proj-theme='terminal'] .proj-orb .body {
+  background: radial-gradient(circle at 36% 30%, #fff3d0 0, rgb(255 190 90 / 0.85) 20%, rgb(190 100 20 / 0.72) 48%, rgb(80 36 4 / 0.84) 78%, rgb(28 12 2 / 0.92) 100%);
+  box-shadow:
+    0 0 2.5rem rgb(var(--accent2-rgb) / 0.5),
+    inset 0 0 0 3px rgb(255 210 140 / 0.35);
+}
+
+/* ============================================================
+   PROJECTS BACKGROUND SCENES (one per theme, markup in Base.astro)
+   Everything moves with transform and opacity only, so the browser composites it on the GPU
+   instead of repainting the screen each frame (why the old background-position mesh was turned off).
+   Only the highlighted category's layer animates; the others are paused.
+   ============================================================ */
+.proj-layer {
+  overflow: hidden;
+}
+.proj-layer[data-cat='study'] {
+  --bg-floor: #4a2205;
+}
+/* keep the drifting words out of the middle, where the model and the category name sit */
+.fx-glyphs {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(90deg, #000 18%, transparent 33%, transparent 67%, #000 82%);
+  mask-image: linear-gradient(90deg, #000 18%, transparent 33%, transparent 67%, #000 82%);
+}
+.proj-layer [class^='fx-'],
+.proj-layer [class^='fx-'] * {
+  animation-play-state: paused;
+}
+html[data-proj-cat='games'] .proj-layer[data-cat='games'] [class^='fx-'],
+html[data-proj-cat='games'] .proj-layer[data-cat='games'] [class^='fx-'] *,
+html[data-proj-cat='music'] .proj-layer[data-cat='music'] [class^='fx-'],
+html[data-proj-cat='music'] .proj-layer[data-cat='music'] [class^='fx-'] *,
+html[data-proj-cat='study'] .proj-layer[data-cat='study'] [class^='fx-'],
+html[data-proj-cat='study'] .proj-layer[data-cat='study'] [class^='fx-'] * {
+  animation-play-state: running;
+}
+.proj-layer i,
+.proj-layer span {
+  position: absolute;
+  display: block;
+  will-change: transform;
+}
+
+/* ---- Games: OG Xbox dashboard. Glow blobs, a grid floor rolling toward you, light streaks ---- */
+.fx-blob {
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--accent2-rgb) / 0.32) 0, rgb(var(--accent2-rgb) / 0.1) 38%, transparent 66%);
+}
+.fx-blob.a {
+  left: -20vmax;
+  top: -25vmax;
+  animation: blob-a 22s ease-in-out infinite alternate;
+}
+.fx-blob.b {
+  right: -25vmax;
+  bottom: -30vmax;
+  background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.24) 0, rgb(var(--accent-rgb) / 0.07) 40%, transparent 66%);
+  animation: blob-b 28s ease-in-out infinite alternate;
+}
+@keyframes blob-a {
+  to {
+    transform: translate(28vmax, 18vmax) scale(1.25);
+  }
+}
+@keyframes blob-b {
+  to {
+    transform: translate(-30vmax, -12vmax) scale(0.85);
+  }
+}
+.fx-floor {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 52%;
+  perspective: 340px;
+  perspective-origin: 50% 0%;
+  -webkit-mask-image: linear-gradient(transparent, #000 40%);
+  mask-image: linear-gradient(transparent, #000 40%);
+}
+.fx-floor i {
+  inset: -100% 0 0 0;
+  transform-origin: 50% 100%;
+  transform: rotateX(72deg);
+  background:
+    repeating-linear-gradient(90deg, rgb(var(--accent2-rgb) / 0.55) 0 2px, transparent 2px 64px),
+    repeating-linear-gradient(0deg, rgb(var(--accent2-rgb) / 0.55) 0 2px, transparent 2px 64px);
+  animation: floor-roll 2.4s linear infinite;
+}
+@keyframes floor-roll {
+  from {
+    transform: rotateX(72deg) translateY(0);
+  }
+  to {
+    transform: rotateX(72deg) translateY(64px);
+  }
+}
+.fx-streak {
+  left: 0;
+  top: calc(14% + var(--n) * 17%);
+  width: 38%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgb(var(--accent2-rgb) / 0.9), rgb(255 255 220 / 0.9), transparent);
+  box-shadow: 0 0 12px rgb(var(--accent2-rgb) / 0.8);
+  transform: translateX(-110%);
+  animation: streak 7s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  animation-delay: calc(var(--n) * -1.9s);
+}
+@keyframes streak {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    transform: translateX(300%);
+    opacity: 0;
+  }
+}
+
+/* ---- Music: soundwave rings from the player, a silver sheen, an equalizer along the bottom ---- */
+.fx-sheen {
+  inset: -50% auto -50% 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+  transform: translateX(-120%) rotate(18deg);
+  animation: sheen 9s ease-in-out infinite;
+}
+@keyframes sheen {
+  0%,
+  20% {
+    transform: translateX(-120%) rotate(18deg);
+  }
+  70%,
+  100% {
+    transform: translateX(460%) rotate(18deg);
+  }
+}
+.fx-ring {
+  left: 50%;
+  top: 44%;
+  width: min(70vmin, 640px);
+  aspect-ratio: 1;
+  margin: calc(min(70vmin, 640px) / -2) 0 0 calc(min(70vmin, 640px) / -2);
+  border-radius: 50%;
+  border: 3px solid rgb(var(--accent-rgb) / 0.55);
+  box-shadow: 0 0 18px rgb(var(--accent-rgb) / 0.25), inset 0 0 18px rgb(var(--accent-rgb) / 0.2);
+  opacity: 0;
+  animation: ring 6s ease-out infinite;
+  animation-delay: calc(var(--n) * -1.5s);
+}
+@keyframes ring {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.fx-eq {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 0;
+  height: 26%;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6%;
+  opacity: 0.4;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+}
+.fx-eq i {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  transform-origin: 50% 100%;
+  background: repeating-linear-gradient(0deg, rgb(var(--accent-rgb) / 0.85) 0 7px, transparent 7px 10px);
+  transform: scaleY(var(--h));
+  animation: eq var(--d) ease-in-out infinite alternate;
+  animation-delay: var(--l);
+}
+@keyframes eq {
+  from {
+    transform: scaleY(0.08);
+  }
+  to {
+    transform: scaleY(var(--h));
+  }
+}
+
+/* ---- Study: a warm desk-lamp glow with study fragments drifting up ---- */
+.fx-lamp {
+  left: 50%;
+  top: 40%;
+  width: 120vmax;
+  height: 120vmax;
+  margin: -60vmax 0 0 -60vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 214 140 / 0.55) 0, rgb(255 170 60 / 0.25) 22%, transparent 55%);
+  animation: lamp 7s ease-in-out infinite alternate;
+}
+@keyframes lamp {
+  from {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  to {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+.fx-glyphs span {
+  left: var(--x);
+  bottom: -3rem;
+  font-family: var(--font-display);
+  font-size: calc(1.1rem * var(--s));
+  white-space: nowrap;
+  color: rgb(255 240 210 / 0.5);
+  text-shadow: 0 0 10px rgb(255 190 90 / 0.5);
+  animation: glyph var(--d) linear infinite;
+  animation-delay: var(--l);
+}
+@keyframes glyph {
+  from {
+    transform: translateY(0) rotate(var(--r));
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.8;
+  }
+  to {
+    transform: translateY(-115vh) rotate(calc(var(--r) * -1));
+    opacity: 0;
+  }
+}
+
+/* Phones: lighter scenes */
+@media not all and (min-width: 1000px) and (min-height: 560px) and (pointer: fine) {
+  .fx-streak:nth-child(n + 6),
+  .fx-ring:nth-of-type(n + 4),
+  .fx-eq i:nth-child(2n),
+  .fx-glyphs span:nth-child(2n) {
+    display: none !important;
+  }
+  .fx-floor {
+    height: 40%;
+  }
+  .fx-ring {
+    top: 34%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proj-layer [class^='fx-'],
+  .proj-layer [class^='fx-'] * {
+    animation: none !important;
+  }
+  .fx-streak,
+  .fx-ring,
+  .fx-sheen {
+    display: none !important;
+  }
 }

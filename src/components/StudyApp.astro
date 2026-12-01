@@ -1,0 +1,65 @@
+---
+// One study tool page. Give it a Deck (src/data/study/*.ts); src/scripts/study.ts does the rest.
+import type { Deck } from '../data/study/types';
+import { projectCategories } from '../data/site';
+import '../styles/study.css';
+
+interface Props {
+  deck: Deck;
+}
+const { deck } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const cat = projectCategories.find((c) => c.key === 'study')!;
+const rgb = (h: string) => {
+  const n = parseInt(h.slice(1), 16);
+  return `${n >> 16} ${(n >> 8) & 255} ${n & 255}`;
+};
+const theme = { accent: cat.accent, accentRgb: rgb(cat.accent), accent2: cat.accent2, accent2Rgb: rgb(cat.accent2), on: cat.onAccent, bgA: cat.bg[0], bgB: cat.bg[1] };
+// JSON inside a <script> tag: escape "<" so a "</script>" in the content can't end it early
+const json = JSON.stringify(deck).replace(/</g, '\\u003c');
+---
+
+<script is:inline define:vars={{ theme }}>
+  // Borrow the Projects screen's Study colour field and amber theme for this page
+  var r = document.documentElement;
+  r.dataset.pane = 'projects';
+  r.dataset.projCat = 'study';
+  r.dataset.projTheme = 'terminal';
+  r.dataset.study = '';
+  var s = r.style;
+  s.setProperty('--accent', theme.accent);
+  s.setProperty('--accent-rgb', theme.accentRgb);
+  s.setProperty('--accent2', theme.accent2);
+  s.setProperty('--accent2-rgb', theme.accent2Rgb);
+  s.setProperty('--on-accent', theme.on);
+  s.setProperty('--bg-a', theme.bgA);
+  s.setProperty('--bg-b', theme.bgB);
+</script>
+
+<section class="study" aria-labelledby="st-title">
+  <header class="st-head">
+    <p class="prompt">&gt; <a href={`${base}#projects`}>BACK TO PROJECTS</a></p>
+    <h1 id="st-title">{deck.title}</h1>
+    <p class="st-tag">{deck.tagline}</p>
+  </header>
+
+  <div class="st-top">
+    <div class="st-tabs" role="tablist" aria-label="Study modes">
+      <button class="btn sm" role="tab" data-tab="dash">Dashboard</button>
+      <button class="btn sm" role="tab" data-tab="cards">Cards</button>
+      <button class="btn sm" role="tab" data-tab="quiz">Quiz</button>
+      <button class="btn sm" role="tab" data-tab="ex">Exercises</button>
+    </div>
+    <label class="st-filter"><span>Topic</span><select class="st-topic"></select></label>
+  </div>
+
+  <div class="st-view" role="tabpanel">
+    <noscript>This study tool needs JavaScript.</noscript>
+  </div>
+
+  <script type="application/json" id="deck" set:html={json} />
+</section>
+
+<script>
+  import '../scripts/study.ts';
+</script>

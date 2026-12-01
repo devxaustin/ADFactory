@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import StudyApp from '../../components/StudyApp.astro';
+import { securityPlus } from '../../data/study/security-plus';
+---
+
+<Base title="Security+ V8 Lab | Austin Devereux Jr." description={securityPlus.tagline} current="projects">
+  <StudyApp deck={securityPlus} />
+</Base>

@@ -26,6 +26,14 @@ const glass =
   'Q 0.5 1.010 0.045 0.986 Q 0.0105 0.986 0.0105 0.93 ' +
   'Q -0.0065 0.5 0.0105 0.07 Q 0.0105 0.014 0.045 0.014 Z';
 
+// Projects background scenes. A tiny seeded random so every build lays them out the same way.
+const rgb = (h: string) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)).join(' ');
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const eqBars = Array.from({ length: 28 }, () => ({ d: +(0.7 + rnd() * 1.1).toFixed(2), l: +(-rnd() * 2).toFixed(2), h: +(0.25 + rnd() * 0.75).toFixed(2) }));
+const glyphWords = ['def', 'print()', '¿qué?', 'ñ', 'SSH :22', 'AES', 'x²', 'hola', 'if x:', 'TCP', 'λ', 'ser / estar', '{ }', 'RTO', 'for i in', 'HTTPS 443', 'tú', 'SHA-256', '[ ]', 'éxito', 'import', 'CIA', '¡vamos!', '# notes'];
+const glyphs = glyphWords.map((t, i) => ({ t, x: +((i / glyphWords.length) * 96 + rnd() * 4).toFixed(1), d: +(18 + rnd() * 16).toFixed(1), l: +(-rnd() * 34).toFixed(1), s: +(0.8 + rnd() * 1.1).toFixed(2), r: Math.round(-14 + rnd() * 28) }));
+
 const screens = [
   { key: 'about', label: 'About' },
   { key: 'projects', label: 'Projects' },
@@ -91,7 +99,37 @@ const screens = [
 
     <div class="monitor" id="monitor">
       <!-- Colour field for the Projects screen. Sits behind every control and fills the whole glass. -->
-      <div class="proj-bg" aria-hidden="true"><div class="proj-wash">{projectCategories.map((c) => <i class="proj-layer" data-cat={c.key} style={`--bg-a:${c.bg[0]};--bg-b:${c.bg[1]};--accent-rgb:${[1,3,5].map((k)=>parseInt(c.accent.slice(k,k+2),16)).join(" ")};--accent2-rgb:${[1,3,5].map((k)=>parseInt(c.accent2.slice(k,k+2),16)).join(" ")}`} />)}<i class="proj-mesh far"></i><i class="proj-mesh"></i></div></div>
+      <div class="proj-bg" aria-hidden="true">
+        <div class="proj-wash">
+          {
+            projectCategories.map((c) => (
+              <div class="proj-layer" data-cat={c.key} data-theme={c.theme} style={`--bg-a:${c.bg[0]};--bg-b:${c.bg[1]};--accent-rgb:${rgb(c.accent)};--accent2-rgb:${rgb(c.accent2)}`}>
+                {c.theme === 'xbox' && (
+                  <Fragment>
+                    <i class="fx-blob a" />
+                    <i class="fx-blob b" />
+                    <div class="fx-floor"><i /></div>
+                    {[0, 1, 2, 3].map((n) => <i class="fx-streak" style={`--n:${n}`} />)}
+                  </Fragment>
+                )}
+                {c.theme === 'ipod' && (
+                  <Fragment>
+                    <i class="fx-sheen" />
+                    {[0, 1, 2, 3].map((n) => <i class="fx-ring" style={`--n:${n}`} />)}
+                    <div class="fx-eq">{eqBars.map((b) => <i style={`--d:${b.d}s;--l:${b.l}s;--h:${b.h}`} />)}</div>
+                  </Fragment>
+                )}
+                {c.theme === 'terminal' && (
+                  <Fragment>
+                    <i class="fx-lamp" />
+                    <div class="fx-glyphs">{glyphs.map((g) => <span style={`--x:${g.x}%;--d:${g.d}s;--l:${g.l}s;--s:${g.s};--r:${g.r}deg`}>{g.t}</span>)}</div>
+                  </Fragment>
+                )}
+              </div>
+            ))
+          }
+        </div>
+      </div>
       <header class="hud">
         <button class="btn sm" type="button" data-fullscreen hidden>Full screen</button>
       </header>

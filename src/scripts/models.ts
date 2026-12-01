@@ -315,6 +315,48 @@ function buildIpod(): THREE.Group {
   return g;
 }
 
+/* ---------- Stand-in: stack of textbooks (Projects > Study) ---------- */
+function buildBooks(): THREE.Group {
+  const g = new THREE.Group();
+  const pages = new THREE.MeshStandardMaterial({ color: 0xf2e6c8, roughness: 0.9 });
+  const specs: [number, number, number, number, number, number][] = [
+    // w, h, d, colour, y, twist
+    [2.3, 0.42, 1.6, 0x8c2f1c, -0.62, 0.05],
+    [2.05, 0.36, 1.45, 0x1f4f8c, -0.23, -0.12],
+    [2.15, 0.32, 1.5, 0x2f6b2a, 0.11, 0.09],
+  ];
+  for (const [w, h, d, c, y, r] of specs) {
+    const book = new THREE.Group();
+    const cover = new THREE.MeshStandardMaterial({ color: c, roughness: 0.55 });
+    const top = new THREE.Mesh(new RoundedBoxGeometry(w, 0.06, d, 2, 0.02), cover);
+    top.position.y = h / 2 - 0.03;
+    const bot = top.clone();
+    bot.position.y = -h / 2 + 0.03;
+    const spine = new THREE.Mesh(new RoundedBoxGeometry(0.1, h, d, 2, 0.03), cover);
+    spine.position.x = -w / 2 + 0.05;
+    const block = new THREE.Mesh(new THREE.BoxGeometry(w - 0.12, h - 0.1, d - 0.1), pages);
+    block.position.x = 0.02;
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.02, h * 0.5, d * 0.7), new THREE.MeshStandardMaterial({ color: 0xffc94a, metalness: 0.8, roughness: 0.3 }));
+    band.position.x = -w / 2 - 0.005;
+    book.add(top, bot, spine, block, band);
+    book.position.y = y;
+    book.rotation.y = r;
+    g.add(book);
+  }
+  // A little desk lamp glow cube on top: an open notebook
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.05, 0.95), new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xffb627, emissiveIntensity: 0.25, roughness: 0.8 }));
+  pad.position.set(0.15, 0.31, 0.05);
+  pad.rotation.y = 0.25;
+  g.add(pad);
+  const pencil = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.2, 6), new THREE.MeshStandardMaterial({ color: 0xffc21a, roughness: 0.5 }));
+  pencil.rotation.z = Math.PI / 2;
+  pencil.rotation.y = -0.5;
+  pencil.position.set(0.1, 0.38, 0.1);
+  g.add(pencil);
+  g.rotation.x = 0.35;
+  return g;
+}
+
 /* ---------- Stand-in: little CRT TV (Media) ---------- */
 function buildTv(): THREE.Group {
   const g = new THREE.Group();
@@ -347,8 +389,8 @@ function buildTv(): THREE.Group {
   return g;
 }
 
-export type Kind = 'phone' | 'gear' | 'logo' | 'cartridge' | 'tv' | 'controller' | 'ipod';
-const builders: Record<Kind, () => THREE.Group> = { phone: buildPhone, gear: buildGears, logo: buildLogo, cartridge: buildCartridge, tv: buildTv, controller: buildController, ipod: buildIpod };
+export type Kind = 'phone' | 'gear' | 'logo' | 'cartridge' | 'tv' | 'controller' | 'ipod' | 'books';
+const builders: Record<Kind, () => THREE.Group> = { phone: buildPhone, gear: buildGears, logo: buildLogo, cartridge: buildCartridge, tv: buildTv, controller: buildController, ipod: buildIpod, books: buildBooks };
 
 // Load a .glb or .fbx if one is given, otherwise (or if it fails) build the stand-in. Result is centered and sized.
 type ObjectOpts = { rotate?: [number, number, number]; tint?: string; textures?: string };
