@@ -1,18 +1,17 @@
-// Touch gestures for phones and tablets. Every gesture has exactly one owner, so they never fight:
+// Touch gestures for phones and tablets. A swipe has exactly one meaning, so gestures can never fight:
 //
-//   on the 3D model (home, projects)  -> browse what it shows: next/previous menu line or category
-//   on the TV picture (media)         -> change the channel
-//   anywhere else                     -> flip pages: About, Projects, Media, Contact
-//   in an open Projects category      -> swipe right (model or not) steps back: project, then list, then page
+//   swipe sideways on a 3D object (home, projects)  -> browse what it shows: next/previous menu line or category
+//   swipe sideways on the TV picture (media)         -> change the channel
+//   anywhere else                                    -> nothing (the page just scrolls)
 //
+// Moving between screens is the job of the tab bar along the bottom (Base.astro), and stepping back out of
+// a Projects category is the Back button. Neither depends on a hidden gesture, so nobody can get lost.
 // Left swipe = next, right swipe = previous. Not handled here: the About/Contact models (they spin when
 // dragged sideways, and scroll the page when dragged up or down) and sliders (they drag themselves).
 // A swipe never opens whatever it ended on: the click that follows it is swallowed.
-import { go, order } from './router';
 
 const MOBILE = matchMedia('not all and (min-width: 1000px) and (min-height: 560px) and (pointer: fine)');
 const root = document.documentElement;
-const pages = order.slice(1); // about, projects, media, contact
 
 const MIN_X = 56; // px of sideways travel
 const MAX_MS = 900;
@@ -63,25 +62,12 @@ document.addEventListener(
     let used = true;
 
     const inOpenCategory = pane === 'projects' && root.dataset.projLevel === 'open';
-    if (s.zone === 'stage' && inOpenCategory) {
-      // Nothing to browse on the model here, so a right swipe just steps back like it does anywhere else.
-      if (dir === -1) document.querySelector<HTMLButtonElement>('[data-proj-back]')?.click();
-      else used = false;
-    } else if (s.zone === 'stage') {
+    if (s.zone === 'stage' && !inOpenCategory) {
       document.dispatchEvent(new CustomEvent('stage:swipe', { detail: { dir, pane } }));
     } else if (s.zone === 'tv') {
       document.querySelector<HTMLButtonElement>(`[data-tv-step="${dir}"]`)?.click();
-    } else if (pane === 'menu') {
-      used = false;
-    } else if (inOpenCategory && dir === -1) {
-      document.querySelector<HTMLButtonElement>('[data-proj-back]')?.click();
     } else {
-      const i = pages.indexOf(pane as (typeof pages)[number]);
-      const n = i + dir;
-      if (i < 0) used = false;
-      else if (n < 0) go('menu');
-      else if (n < pages.length) go(pages[n]);
-      else used = false;
+      used = false; // nothing to browse here, so the touch is left alone
     }
     if (used) swallowUntil = performance.now() + 400;
   },

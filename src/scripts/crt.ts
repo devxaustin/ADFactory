@@ -1,6 +1,8 @@
 // Global CRT behavior, loaded on every page by Base.astro:
 // the power-on animation and the fullscreen button.
 
+import './uisound';
+
 const root = document.documentElement;
 const monitor = document.getElementById('monitor');
 

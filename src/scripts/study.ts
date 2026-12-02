@@ -1,6 +1,7 @@
 // Study engine: one script drives every study tool. The page embeds its Deck as JSON in #deck.
 // Four views: dashboard, cards (spaced repetition), quiz, exercises (python / type / match).
 // Progress lives in localStorage under `adf-study-<deck id>`. No account, no server.
+import { sfx } from './sound';
 import type { Deck, Card, Question, Exercise, PythonExercise, TypeExercise, MatchExercise } from '../data/study/types';
 
 
@@ -339,6 +340,7 @@ function init(app: HTMLElement, deck: Deck) {
         if (bk === q.answer) b.classList.add('is-right');
         else if (bk === k) b.classList.add('is-wrong');
       });
+      sfx(ok ? 'good' : 'bad');
       ex.innerHTML = `<b class="${ok ? 'ok' : 'bad'}">${ok ? 'Correct.' : 'Not quite.'}</b> ${fmt(q.explain)}`;
       ctrl.innerHTML = `<button class="btn primary" data-next><kbd>Enter</kbd> ${i + 1 < round.length ? 'Next' : 'Finish'}</button>`;
       ctrl.querySelector('[data-next]')!.addEventListener('click', next);
@@ -557,11 +559,13 @@ function pythonEx(work: HTMLElement, ex: PythonExercise, saved: string | undefin
       const r = await runPy(ta.value, check ? ex.tests : undefined);
       let html = r.out ? esc(r.out.replace(/\n$/, '')) : '';
       if (r.ok && check) {
+        sfx('good');
         html += `${html ? '\n\n' : ''}<b class="ok">All tests passed. Nice.</b>`;
         solved();
       } else if (r.ok) {
         html = html || '<span class="dim">(no output)</span>';
       } else if (r.assert) {
+        sfx('bad');
         const why = (r.last ?? '').replace(/^AssertionError:?\s*/, '');
         html += `${html ? '\n\n' : ''}<b class="bad">Test failed${why ? `: ${esc(why)}` : ''}</b>`;
       } else {
@@ -622,6 +626,7 @@ function typeEx(work: HTMLElement, ex: TypeExercise, solved: () => void) {
       tip.className = ok ? 'ok' : '';
       tip.textContent = !ok ? ex.items[i].a[0] : !exact && accented ? `✓ ${accented}` : '';
     });
+    sfx(all ? 'good' : 'bad');
     if (all) solved();
   });
   ui.querySelector('[data-show]')!.addEventListener('click', () => inputs.forEach((inp, i) => {
@@ -644,6 +649,7 @@ function matchEx(work: HTMLElement, ex: MatchExercise, solved: () => void) {
       s.parentElement!.dataset.state = ok ? 'ok' : 'bad';
       (s.nextElementSibling as HTMLElement).textContent = ok ? '' : ex.pairs[+s.dataset.i!][1];
     });
+    sfx(all ? 'good' : 'bad');
     if (all) solved();
   });
 }

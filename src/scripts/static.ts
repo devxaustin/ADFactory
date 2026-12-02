@@ -1,6 +1,8 @@
 // TV static, drawn at a tiny resolution and scaled up with pixelated rendering
 // so the grains are chunky. Tinted with whatever phosphor color is active.
 
+import { staticSound } from './sound';
+
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 function phosphor(): [number, number, number] {
@@ -17,8 +19,10 @@ export interface StaticHandle {
 }
 
 /** Start drawing static on a canvas. Call stop() to fade it out. */
-export function startStatic(canvas: HTMLCanvasElement, cols = 128): StaticHandle {
-  if (reduce.matches) return { stop() {} };
+export function startStatic(canvas: HTMLCanvasElement, cols = 128, hintMs = 450): StaticHandle {
+  // The hiss goes with the picture. Reduced motion only removes the picture, not the quiet sound.
+  const hiss = staticSound(hintMs);
+  if (reduce.matches) return { stop: () => hiss.stop() };
 
   const ratio =
     canvas.clientWidth && canvas.clientHeight ? canvas.clientHeight / canvas.clientWidth : 9 / 16;
@@ -28,7 +32,7 @@ export function startStatic(canvas: HTMLCanvasElement, cols = 128): StaticHandle
   canvas.height = h;
 
   const ctx = canvas.getContext('2d');
-  if (!ctx) return { stop() {} };
+  if (!ctx) return { stop: () => hiss.stop() };
   const img = ctx.createImageData(w, h);
   const [r, g, b] = phosphor();
 
@@ -61,6 +65,7 @@ export function startStatic(canvas: HTMLCanvasElement, cols = 128): StaticHandle
     stop() {
       if (!alive) return;
       alive = false;
+      hiss.stop();
       cancelAnimationFrame(raf);
       canvas.classList.remove('on');
     },
@@ -69,6 +74,6 @@ export function startStatic(canvas: HTMLCanvasElement, cols = 128): StaticHandle
 
 /** A short burst of static, then it clears. */
 export function burst(canvas: HTMLCanvasElement, ms = 220): void {
-  const s = startStatic(canvas);
+  const s = startStatic(canvas, 128, ms);
   setTimeout(() => s.stop(), ms);
 }
