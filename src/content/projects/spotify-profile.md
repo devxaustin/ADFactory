@@ -1,7 +1,7 @@
 ---
 title: Spotify profile
 summary: My Spotify account. Explore my profile to see what I listen to and the playlists I have put together.
-stage: shipped
+stage: product
 type: music
 category: music
 year: 2026

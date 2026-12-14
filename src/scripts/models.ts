@@ -201,6 +201,47 @@ export function buildLogo(): THREE.Group {
   return g;
 }
 
+/* ---------- The Home menu's About object: an information icon, a thin ring around an italic "i", in brushed silver (open in the middle) ---------- */
+function buildInfo(): THREE.Group {
+  const g = new THREE.Group();
+  const map = brushedTexture();
+  const silver = new THREE.MeshStandardMaterial({ color: 0xe4e8f0, map, roughnessMap: map, metalness: 0.95, roughness: 0.42, envMapIntensity: 2.6 }); // stainless steel
+  const opts = { depth: 0.16, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.016, bevelSegments: 2, curveSegments: 40 };
+  const add = (shape: THREE.Shape) => {
+    const geo = new THREE.ExtrudeGeometry(shape, opts);
+    geo.translate(0, 0, -opts.depth / 2);
+    const uv = geo.attributes.uv;
+    for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * 2, uv.getY(k) * 2);
+    g.add(new THREE.Mesh(geo, silver));
+  };
+  // The ring: outer circle with a round hole, so the middle is open
+  const ring = new THREE.Shape();
+  ring.absarc(0, 0, 1, 0, Math.PI * 2, false);
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, 0.855, 0, Math.PI * 2, true);
+  ring.holes.push(hole);
+  add(ring);
+  // The dot
+  const dot = new THREE.Shape();
+  dot.absarc(0.085, 0.465, 0.145, 0, Math.PI * 2, false);
+  add(dot);
+  // The italic "i": a flag at the top left, a leaning stem, a small curl at the bottom right
+  const P = (x: number, y: number): [number, number] => [(x - 305) / 200, (305 - y) / 200];
+  const b = new THREE.Shape();
+  b.moveTo(...P(262, 277));
+  b.lineTo(...P(331, 265));
+  b.lineTo(...P(307, 382));
+  b.quadraticCurveTo(...P(318, 394), ...P(333, 380));
+  b.lineTo(...P(346, 380));
+  b.quadraticCurveTo(...P(328, 424), ...P(294, 428));
+  b.quadraticCurveTo(...P(256, 430), ...P(263, 394));
+  b.lineTo(...P(284, 292));
+  b.quadraticCurveTo(...P(268, 292), ...P(262, 284));
+  b.closePath();
+  add(b);
+  return g;
+}
+
 /* ---------- Stand-in: game cartridge (Projects) ---------- */
 function buildCartridge(): THREE.Group {
   const g = new THREE.Group();
@@ -389,8 +430,8 @@ function buildTv(): THREE.Group {
   return g;
 }
 
-export type Kind = 'phone' | 'gear' | 'logo' | 'cartridge' | 'tv' | 'controller' | 'ipod' | 'books';
-const builders: Record<Kind, () => THREE.Group> = { phone: buildPhone, gear: buildGears, logo: buildLogo, cartridge: buildCartridge, tv: buildTv, controller: buildController, ipod: buildIpod, books: buildBooks };
+export type Kind = 'phone' | 'gear' | 'logo' | 'info' | 'cartridge' | 'tv' | 'controller' | 'ipod' | 'books';
+const builders: Record<Kind, () => THREE.Group> = { phone: buildPhone, gear: buildGears, logo: buildLogo, info: buildInfo, cartridge: buildCartridge, tv: buildTv, controller: buildController, ipod: buildIpod, books: buildBooks };
 
 // Load a .glb or .fbx if one is given, otherwise (or if it fails) build the stand-in. Result is centered and sized.
 type ObjectOpts = { rotate?: [number, number, number]; tint?: string; textures?: string };
@@ -644,7 +685,7 @@ document.querySelectorAll('.model-stage, .menu-stage, .proj-stage').forEach((el)
 /* ---------- Home menu: one object floats on the blue screen, swapped by the highlighted row ---------- */
 function initMenuStage(el: HTMLElement) {
   const canvas = el.querySelector<HTMLCanvasElement>('canvas')!;
-  const config: Record<string, { kind: string; file?: string; rotate?: [number, number, number]; tint?: string; textures?: string }> = JSON.parse(el.dataset.models ?? '{}');
+  const config: Record<string, { kind: string; file?: string; rotate?: [number, number, number]; tint?: string; textures?: string; sway?: boolean }> = JSON.parse(el.dataset.models ?? '{}');
   const { renderer, scene } = makeRenderer(canvas);
   const ac = new AbortController();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
@@ -667,6 +708,20 @@ function initMenuStage(el: HTMLElement) {
     'menu:select',
     (e) => {
       active = (e as CustomEvent).detail.key;
+    },
+    { signal: ac.signal },
+  );
+
+  // Parallax: objects that sway (the info icon) lean toward the pointer, so the front never turns away
+  let px = 0;
+  let py = 0;
+  let sx = 0;
+  let sy = 0;
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      px = (e.clientX / window.innerWidth) * 2 - 1;
+      py = (e.clientY / window.innerHeight) * 2 - 1;
     },
     { signal: ac.signal },
   );
@@ -695,14 +750,22 @@ function initMenuStage(el: HTMLElement) {
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     if (!reduce) t += dt;
+    const ease = 1 - Math.exp(-dt * 5);
+    sx += ((reduce ? 0 : px) - sx) * ease;
+    sy += ((reduce ? 0 : py) - sy) * ease;
 
     for (const [key, hd] of holders) {
       const target = key === active ? 1 : 0;
       hd.s += (target - hd.s) * (1 - Math.exp(-dt * 11));
       hd.group.visible = hd.s > 0.02;
       hd.group.scale.setScalar(Math.max(hd.s * fitK, 0.001));
-      hd.group.rotation.y = t * 0.45;
-      hd.group.position.y = Math.sin(t * 1.1) * 0.12;
+      if (hd.sway) {
+        // A slow sway of about 35 degrees each way plus the pointer lean, never past 70 degrees: the "i" always reads the right way round
+        hd.group.rotation.y = Math.sin(t * 0.8) * 0.6 + sx * 0.5;
+        hd.group.rotation.x = sy * 0.32 + Math.sin(t * 0.55) * 0.06;
+        hd.group.position.x = sx * 0.18;
+      } else hd.group.rotation.y = t * 0.45;
+      hd.group.position.y = Math.sin(t * 1.1) * 0.12 - (hd.sway ? sy * 0.1 : 0);
       if (!reduce) spinParts(hd.group, dt);
     }
     renderer.render(scene, camera);

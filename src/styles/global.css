@@ -270,6 +270,12 @@ html[data-pane='menu'] .osd {
   font-size: clamp(1.4rem, 7vw, 2.2rem);
   text-wrap: balance;
 }
+.menu-hero h1 .menu-logo {
+  display: block;
+  width: 3.6em;
+  height: auto;
+  overflow: visible;
+}
 .menu-hero .lede {
   max-width: 30ch;
 }
@@ -572,10 +578,10 @@ html[data-pane='projects'][data-proj-theme='ipod'] .btn:not(.primary):not(:hover
 html[data-pane='projects'][data-proj-theme='ipod'] .proj-detail {
   --stage-c: #0a8f86;
 }
-html[data-pane='projects'][data-proj-theme='ipod'] .proj-detail[data-stage='production'] {
+html[data-pane='projects'][data-proj-theme='ipod'] .proj-detail[data-stage='prototype'] {
   --stage-c: #b36b00;
 }
-html[data-pane='projects'][data-proj-theme='ipod'] .proj-detail[data-stage='shipped'] {
+html[data-pane='projects'][data-proj-theme='ipod'] .proj-detail[data-stage='product'] {
   --stage-c: #2f8a00;
 }
 html[data-pane='projects'][data-proj-theme='ipod'] .pj .spec,
@@ -863,10 +869,10 @@ html[data-proj-level='open'] .proj-mesh.far {
     inset 0 0 40px rgb(var(--accent2-rgb) / 0.14);
   clip-path: polygon(1rem 0, 100% 0, 100% calc(100% - 1rem), calc(100% - 1rem) 100%, 0 100%, 0 1rem);
 }
-.proj-detail[data-stage='production'] {
+.proj-detail[data-stage='prototype'] {
   --stage-c: var(--c-amber);
 }
-.proj-detail[data-stage='shipped'] {
+.proj-detail[data-stage='product'] {
   --stage-c: var(--c-lime);
 }
 .proj-detail.is-on {
@@ -880,10 +886,10 @@ html[data-proj-level='open'] .proj-mesh.far {
   background: var(--stage-c);
   border-bottom: 2px solid rgb(var(--accent2-rgb));
 }
-.proj-detail[data-stage='prototype']::before {
+.proj-detail[data-stage='concept']::before {
   background: repeating-linear-gradient(90deg, var(--stage-c) 0 0.5rem, transparent 0.5rem 0.9rem);
 }
-.proj-detail[data-stage='production']::before {
+.proj-detail[data-stage='prototype']::before {
   background: repeating-linear-gradient(-45deg, var(--stage-c) 0 0.5rem, var(--stripe-dark) 0.5rem 1rem);
 }
 .proj-detail .badge {
@@ -1378,14 +1384,21 @@ html[data-proj-level='open'] .proj-mesh.far {
     align-items: center;
     column-gap: clamp(3rem, 7vw, 9rem);
   }
-  /* The floating 3D object replaces the hero text here. The text stays for screen readers. */
+  /* The floating 3D object replaces the hero text here; only the AD logo sits at the top of the screen. The name stays for screen readers. */
   .menu-hero {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    top: clamp(0.8rem, 2.6vh, 2rem);
+    left: 50%;
+    transform: translateX(-50%);
+    display: block;
+    width: max-content;
+    pointer-events: none;
+  }
+  .menu-hero .status {
+    display: none;
+  }
+  .menu-hero h1 .menu-logo {
+    width: clamp(6rem, 13vmin, 11rem);
   }
   .menu-stage {
     display: block;
@@ -1441,7 +1454,7 @@ html[data-proj-level='open'] .proj-mesh.far {
     font-size: 1.25em;
   }
   .menu-hero .status {
-    display: grid;
+    display: none /* the logo is the only thing in the hero on desktop */;
     gap: 0.4rem;
     margin-top: 1rem;
     font-family: var(--font-display);
@@ -1488,32 +1501,16 @@ html[data-proj-level='open'] .proj-mesh.far {
   /* The video fills the screen from the top down to the bottom bar. The bottom bar stays solid and
      always visible, so YouTube's own controls (volume, pause) sit right above it and never overlap it. */
   html[data-pane='media'] main {
-    grid-row: 1 / 3;
+    grid-row: 1;
     grid-column: 1;
     overflow: hidden;
   }
-  html[data-pane='media'] .hud {
-    grid-row: 1;
-    grid-column: 1;
-    position: relative;
-    z-index: 5;
-    pointer-events: none;
-  }
-  html[data-pane='media'] .hud > * {
-    pointer-events: auto;
-    transition: opacity 250ms steps(3);
-  }
-  html[data-pane='media']:not([data-tvui='on']) .hud > * {
-    opacity: 0;
-    pointer-events: none;
-  }
   html[data-pane='media'] .osd {
-    grid-row: 3;
+    grid-row: 2;
     grid-column: 1;
     position: relative;
     z-index: 5;
     background: #000;
-    border-top: 2px solid var(--ph-dim);
   }
   .pane[data-pane='media'] {
     padding: 0;
@@ -1809,7 +1806,7 @@ html[data-proj-level='open'] .proj-mesh.far {
 
   /* ---- Home: name on top, the floating object in the middle, four big buttons at the bottom ---- */
   .pane[data-pane='menu'] {
-    padding: calc(env(safe-area-inset-top) + 0.9rem) var(--gutter) calc(1rem + env(safe-area-inset-bottom));
+    padding: calc(env(safe-area-inset-top) + 3.6rem) var(--gutter) calc(1rem + env(safe-area-inset-bottom));
     overflow: hidden;
   }
   .menu {
@@ -1827,6 +1824,9 @@ html[data-proj-level='open'] .proj-mesh.far {
   }
   .menu-hero h1 {
     font-size: clamp(1.5rem, 7.4vw, 2.1rem);
+  }
+  .menu-hero h1 .menu-logo {
+    width: 5em;
   }
   .menu-hero .lede {
     max-width: none;
@@ -2199,6 +2199,10 @@ html[data-proj-level='open'] .proj-mesh.far {
 .pj .crumb [data-crumb] {
   display: none;
 }
+.pj > .pane-head {
+  right: auto;
+  left: var(--gutter);
+}
 /* In an open category the Back button takes the right side, so the dots step aside */
 html[data-proj-level='open'][data-pane='projects'] .m-dots {
   display: none;
@@ -2555,7 +2559,7 @@ html[data-pane='projects'] .osd-tabs {
   }
 }
 
-/* ---------- Site intro: concept -> in production -> shipped ---------- */
+/* ---------- Site intro: concept -> prototype -> product ---------- */
 .intro-screen {
   display: none;
   position: fixed;
@@ -2827,8 +2831,8 @@ html.intro-hold .monitor .osd {
 /* Reboot: replays the About intro */
 .reboot {
   position: absolute;
-  top: 0.4rem;
-  right: var(--gutter);
+  top: 0.6rem;
+  left: var(--gutter);
   z-index: 3;
 }
 @media not all and (min-width: 1000px) and (min-height: 560px) and (pointer: fine) {
@@ -3180,7 +3184,9 @@ html[data-proj-cat='study'] .proj-layer[data-cat='study'] [class^='fx-'] * {
   height: 1.5rem;
 }
 .snd-m[data-state='on'] .snd-off,
-.snd-m:not([data-state='on']) .snd-on {
+.snd-m:not([data-state='on']) .snd-on,
+.hud [data-sound][data-state='on'] .snd-off,
+.hud [data-sound]:not([data-state='on']) .snd-on {
   display: none;
 }
 @media not all and (min-width: 1000px) and (min-height: 560px) and (pointer: fine) {
@@ -3200,20 +3206,15 @@ html[data-proj-cat='study'] .proj-layer[data-cat='study'] [class^='fx-'] * {
     opacity: 0.75;
     cursor: pointer;
   }
-  /* The home screen has a title across the top, so the switch sits just below it, beside the tagline */
-  html[data-pane='menu'] .snd-m {
-    top: calc(env(safe-area-inset-top) + 4.6rem);
-    width: 2.1rem;
-    height: 2.1rem;
+  /* Same spot on every screen: top right, below the notch / Dynamic Island. Anything else that wants a top
+     corner (About's Reboot, Projects' Back) takes the top left, and every screen leaves this strip clear. */
+  html[data-pane='contact'] .snd-m {
+    color: #6c737b;
+    background: rgb(255 255 255 / 0.85);
+    opacity: 1;
   }
-  /* About has its Reboot button in the top right, so the switch moves to the top left there */
-  html[data-pane='about'] .snd-m {
-    right: auto;
-    left: var(--gutter);
-  }
-  /* In an open Projects category the Back button takes the top right */
-  html[data-proj-level='open'][data-pane='projects'] .snd-m {
-    display: none;
+  .reboot {
+    top: calc(env(safe-area-inset-top) + 0.55rem);
   }
 }
 .sr-only {
@@ -3223,4 +3224,1302 @@ html[data-proj-cat='study'] .proj-layer[data-cat='study'] [class^='fx-'] * {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* ============================================================
+   CONTACT: the Wii Menu (components/WiiMenu.astro, scripts/wii.ts)
+   A light screen inside the blue CRT, like the study labs. Shared look first,
+   then one desktop block and one phone block (the project's rule: never mix them).
+   ============================================================ */
+.pane[data-pane='contact'] {
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+.wii {
+  --wii-ink: #6c737b;
+  --wii-cyan: #38b6e8;
+  --wbar: clamp(6rem, 16cqh, 8rem); /* height of the bottom bar: just the page links */
+  --cols: 4;
+  --tile-ar: 2 / 1; /* a touch wider than the console's 16:9, so the grid reaches further across a wide screen */
+  --gar: 2.62; /* width / height of the whole channel grid */
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  color: var(--wii-ink);
+  text-shadow: none;
+  font-family: 'Trebuchet MS', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  background-color: #eef1f4;
+  background-image: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.04) 0 1px, transparent 1px 4px);
+  overflow: hidden;
+}
+.wii-main {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 3.5cqh 3cqw 4cqh;
+}
+.wii-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.7cqmin, 1.5rem);
+  width: min(100%, calc((100cqh - var(--wbar) - 8cqh) * var(--gar)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wii-grid > li {
+  display: block;
+}
+
+/* A channel. Its own width is the unit for everything inside (cqw), so the big popup copy scales too. */
+.wii-ch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: var(--tile-ar);
+  container-type: inline-size;
+  color: #fff;
+  text-decoration: none;
+  filter: drop-shadow(0 5px 6px rgb(0 0 0 / 0.22));
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.wii-ch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 50%);
+  pointer-events: none;
+}
+a.wii-ch:hover,
+a.wii-ch:focus-visible {
+  z-index: 2;
+  transform: scale(1.05);
+  filter: drop-shadow(0 0 10px rgb(56 182 232 / 0.85)) drop-shadow(0 0 22px rgb(56 182 232 / 0.5));
+}
+.wii-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqw;
+  padding: 0 4cqw;
+  font-weight: 800;
+}
+.wii-ic {
+  flex: none;
+  width: 21cqw;
+  height: 21cqw;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
+}
+.wii-name {
+  font-size: 8.6cqw;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  white-space: nowrap;
+}
+.wii-ch[data-icon='instagram'] {
+  --art: linear-gradient(45deg, #fdb94a 0%, #f2523f 30%, #d62976 55%, #8a3ab9 80%, #4f5bd5 100%);
+}
+.wii-ch[data-icon='youtube'] {
+  --art: linear-gradient(160deg, #ff3b30, #b3100a);
+}
+.wii-ch[data-icon='github'] {
+  --art: linear-gradient(160deg, #3a4048, #14171b);
+}
+.wii-ch[data-icon='linkedin'] {
+  --art: linear-gradient(160deg, #1b82dc, #0a56a8);
+}
+.wii-ch[data-icon='mail'] {
+  --art: linear-gradient(160deg, #66c8ee, #2c8fc9);
+}
+/* Empty channel slots */
+.wii-empty {
+  position: relative;
+}
+.wii-empty span {
+  display: block;
+  aspect-ratio: var(--tile-ar);
+  clip-path: url(#glass-clip);
+  background: linear-gradient(180deg, #cfd6dd, #dfe4e9);
+  box-shadow: inset 0 3px 9px rgb(0 0 0 / 0.16);
+}
+.wii-empty .wii-rim path {
+  stroke: #f7f9fb;
+}
+
+/* ---- The channel screen: the panel grows out of the pressed tile ---- */
+.wii-pop {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgb(0 0 0 / 0.9);
+}
+.wii-pop[hidden] {
+  display: none;
+}
+.wii-pop-panel {
+  position: absolute;
+  inset: 1.4cqh 1.4cqw calc(var(--wbar) * 0.14);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(#fff, #eef1f4 70%, #e2e7ec);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgb(150 165 180 / 0.5);
+}
+.wii-pop-tab {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  min-width: 26%;
+  padding: 0.55rem 1.6rem 0.55rem 3.2rem;
+  border-radius: 0 0 0 999px;
+  background: linear-gradient(#52c4ef, #2da8dc);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-align: right;
+  white-space: nowrap;
+}
+.wii-pop-card {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  min-height: 0;
+  padding: 3rem 1rem 0.5rem;
+  text-align: center;
+}
+.wii-pop-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 0.9rem 1rem;
+  background: linear-gradient(#d9dde1, #c9cfd5);
+  border-top: 2px solid rgb(255 255 255 / 0.8);
+}
+.wii-pop-tile {
+  width: min(100%, 24rem, calc((100cqh - var(--wbar) - 15rem) * 1.78));
+  min-width: 11rem;
+}
+.wii-pop-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 3.6cqmin, 2.2rem);
+  font-weight: 800;
+  color: #4d555d;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.wii-pop-sub {
+  margin: -0.5rem 0 0;
+  font-size: clamp(1rem, 2.2cqmin, 1.3rem);
+  overflow-wrap: anywhere;
+}
+
+.wii-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 8.5rem;
+  padding: 0.7rem 1.6rem;
+  border: 3px solid var(--wii-cyan);
+  border-radius: 999px;
+  background: linear-gradient(#fff, #e3e8ee);
+  color: #5b636b;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.wii-pill[hidden] {
+  display: none;
+}
+.wii-pill.go {
+  background: linear-gradient(#52c6f2, #2a9ad2);
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+.wii-pill:hover,
+.wii-pill:focus-visible {
+  outline: none;
+  transform: scale(1.05);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 20px 4px rgb(56 182 232 / 0.6);
+}
+
+/* ---- The bottom bar ---- */
+.wii-bar {
+  position: relative;
+  z-index: 3;
+  height: var(--wbar);
+}
+.wii-curve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 -2px 3px rgb(0 0 0 / 0.1));
+}/* The bar holds only the site's own pages: Menu, About, Projects, Media (same on desktop and phones) */
+.wii-pill.sm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0 0.4rem;
+  border-width: 3px;
+  white-space: nowrap;
+  font-size: clamp(1.2rem, 2.6cqh, 1.7rem);
+  line-height: 1.2;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.14);
+}
+.wii-dock {
+  position: absolute;
+  inset: 40% 0 calc(var(--wbar) * 0.12) 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.wii-nav {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr); /* equal buttons that fill the bar (phones: five; desktop hides Contact, see below) */
+  gap: 1rem;
+  width: min(94%, 70rem);
+  height: 100%;
+  pointer-events: auto;
+}
+
+/* The other screens' own chrome (the Sound / Full screen header and the bottom Menu bar) is not needed here */
+html[data-pane='contact'] body[data-page='home'] .osd {
+  display: none;
+}
+html[data-pane='contact'] .monitor {
+  grid-template-rows: minmax(0, 1fr); /* phones: the header row is hidden, the screen takes everything */
+}
+html[data-pane='contact'] body[data-page='home'] {
+  --bar-h: 0px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wii-ch,
+  .wii-pill {
+    transition: none;
+  }
+}
+
+/* "More below" arrow (phones only; contact.ts sets .has-more while channels are hidden under the scroll edge) */
+.wii-more {
+  display: none;
+}
+@media not all and (min-width: 1000px) and (min-height: 560px) and (pointer: fine) {
+  .wii-more {
+    appearance: none;
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--wbar) - 0.2rem);
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-left: -1.5rem;
+    padding: 0;
+    border: 3px solid var(--wii-cyan);
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 28%, #fff, #e3eaf1);
+    color: #1a8fd0;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wii-more svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    animation: wii-more 1.4s ease-in-out infinite;
+  }
+  .wii.has-more:not(.is-channel) .wii-more {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+@keyframes wii-more {
+  50% {
+    transform: translateY(0.25rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wii-more svg {
+    animation: none;
+  }
+}
+
+/* Desktop: the pane gives the whole screen to the Wii Menu */
+@media (min-width: 1000px) and (min-height: 560px) and (pointer: fine) {
+  .pane[data-pane='contact'] {
+    padding: 0;
+  }
+}
+
+/* Phones and tablets: three channels across, four rows, and the bar sits just above the tab bar */
+@media not all and (min-width: 1000px) and (min-height: 560px) and (pointer: fine) {
+  .wii {
+    padding-top: calc(env(safe-area-inset-top) + 3.2rem); /* clear strip for the notch and the sound switch */
+    --wbar: calc(7.8rem + env(safe-area-inset-bottom));
+    --cols: 1;
+    --tile-ar: 2 / 1;
+    --gar: 0.8;
+  }
+  .pane[data-pane='contact'] {
+    padding-top: 0;
+  }
+  .wii-main {
+    place-items: start center;
+    padding: 0.6rem 1.1rem 2.2rem;
+    overflow-y: auto;
+    /* channels fade out at both edges instead of being cut off (the top strip below the notch stays clear) */
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 1.2rem, #000 calc(100% - 2.4rem), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 1.2rem, #000 calc(100% - 2.4rem), transparent);
+  }
+  .wii.is-channel .wii-main {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  /* one scrollable column of channels: no empty slots, full-width tiles */
+  .wii-grid > .wii-empty {
+    display: none;
+  }
+  .wii-grid {
+    width: 100%;
+    gap: 1rem;
+  }
+  .wii-pop-tile .wii-art {
+    flex-direction: column;
+    padding: 0 2cqw;
+  }
+  .wii-dock {
+    inset: 38% 0 calc(0.7rem + env(safe-area-inset-bottom)) 0;
+  }
+  .wii-nav {
+    width: calc(100% - 1.6rem);
+    gap: 0.4rem;
+  }
+  .wii-pill.sm {
+    padding: 0 0.2rem;
+    font-size: 0.95rem;
+  }
+  .wii-pop-tile {
+    width: min(78%, 17rem);
+  }
+  .wii-pill {
+    min-width: 7.5rem;
+    padding: 0.65rem 1.2rem;
+  }
+}
+
+/* ---- Channel life: hover label, icon bob, gloss sweep, press flash, grid fade ---- */
+a.wii-ch:not(.wii-pop-tile)::before {
+  content: attr(data-label);
+  position: absolute;
+  left: -2%;
+  bottom: -26%;
+  z-index: 3;
+  padding: 0.3em 1.1em;
+  border-radius: 999px;
+  background: #fff;
+  color: #5b636b;
+  font-size: 7cqw;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 0 0 2px var(--wii-cyan), 0 3px 8px rgb(0 0 0 / 0.2);
+  opacity: 0;
+  transform: translateY(-30%) scale(0.85);
+  transform-origin: left top;
+  pointer-events: none;
+  transition: opacity 0.12s, transform 0.18s cubic-bezier(.3,1.6,.5,1);
+}
+a.wii-ch:not(.wii-pop-tile):hover::before,
+a.wii-ch:not(.wii-pop-tile):focus-visible::before {
+  opacity: 1;
+  transform: none;
+}
+.wii-ch::after {
+  background:
+    linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.55) 50%, transparent 60%) no-repeat -120% 0 / 220% 100%,
+    linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 50%);
+}
+a.wii-ch:hover::after,
+a.wii-ch:focus-visible::after {
+  animation: wii-sweep 0.7s ease-out;
+}
+@keyframes wii-sweep {
+  to { background-position: 220% 0, 0 0; }
+}
+a.wii-ch:hover .wii-ic,
+a.wii-ch:focus-visible .wii-ic {
+  animation: wii-bob 0.5s cubic-bezier(.3,1.5,.5,1);
+}
+@keyframes wii-bob {
+  0% { transform: scale(1) rotate(0); }
+  35% { transform: scale(1.22) rotate(-7deg); }
+  70% { transform: scale(0.95) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+a.wii-ch:active {
+  transform: scale(0.97);
+}
+.wii-ch.is-press .wii-art {
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.wii-ch.is-press {
+  background: #fff;
+}
+.wii-grid .wii-ch,
+.wii-grid .wii-empty {
+  transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.3s;
+}
+.wii-grid.is-leaving .wii-ch:not(.is-press),
+.wii-grid.is-leaving .wii-empty {
+  opacity: 0.15;
+}
+@media (prefers-reduced-motion: reduce) {
+  a.wii-ch:hover::after,
+  a.wii-ch:hover .wii-ic { animation: none; }
+}
+
+/* ---- Channels as little CRT screens: bowed outline, white rim, moving cutouts that fade to the logo ---- */
+.wii-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  clip-path: url(#glass-clip);
+  background: var(--art, linear-gradient(160deg, #5d7387, #34475a));
+}
+.wii-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.55) 50%, transparent 60%) no-repeat -120% 0 / 220% 100%,
+    linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 50%);
+  pointer-events: none;
+}
+.wii-ch::after {
+  display: none;
+}
+a.wii-ch:hover .wii-face::after,
+a.wii-ch:focus-visible .wii-face::after {
+  animation: wii-sweep 0.7s ease-out;
+}
+.wii-rim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.wii-rim path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4px;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 0.14s;
+}
+a.wii-ch:hover .wii-rim path,
+a.wii-ch:focus-visible .wii-rim path {
+  stroke: #8fdcff;
+}
+.wii-ch.is-press .wii-face {
+  background: #fff;
+}
+.wii-ch.is-press .wii-live {
+  opacity: 0 !important;
+}
+
+/* The moving cutouts, like the Shop Channel: drifting colour blocks, then a fade to the logo, on a loop */
+.wii-live {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(#f6f9fb, #e6ecf1);
+  opacity: 0;
+  animation: wii-live 9s linear infinite;
+  animation-delay: calc(var(--i, 0) * -2.3s);
+}
+.wii-live i {
+  position: absolute;
+  width: 26%;
+  height: 52%;
+  border-radius: 12%;
+  background: var(--c1);
+  opacity: 0.92;
+  animation: wii-drift 4.2s ease-in-out infinite alternate;
+}
+.wii-live i:nth-child(1) { left: 4%;  top: 8%;  background: var(--c1); animation-duration: 3.6s; }
+.wii-live i:nth-child(2) { left: 24%; top: 40%; background: var(--c2); animation-duration: 4.4s; animation-delay: -1s; }
+.wii-live i:nth-child(3) { left: 44%; top: 6%;  background: var(--c3); animation-duration: 3.9s; animation-delay: -2s; }
+.wii-live i:nth-child(4) { left: 62%; top: 38%; background: var(--c4); animation-duration: 4.8s; animation-delay: -.5s; }
+.wii-live i:nth-child(5) { left: 76%; top: 4%;  background: var(--c2); animation-duration: 3.3s; animation-delay: -1.7s; width: 20%; }
+.wii-live i:nth-child(6) { left: 8%;  top: 60%; background: var(--c3); animation-duration: 5s;   animation-delay: -2.6s; width: 18%; height: 38%; }
+@keyframes wii-live {
+  0%, 10% { opacity: 0; }
+  20%, 55% { opacity: 1; }
+  66%, 100% { opacity: 0; }
+}
+@keyframes wii-drift {
+  0% { transform: translate(-22%, -14%) rotate(-6deg) scale(0.9); }
+  50% { transform: translate(18%, 12%) rotate(5deg) scale(1.12); }
+  100% { transform: translate(-8%, 20%) rotate(-3deg) scale(0.95); }
+}
+.wii-ch[data-icon='instagram'] { --c1: #fdb94a; --c2: #f2523f; --c3: #d62976; --c4: #8a3ab9; }
+.wii-ch[data-icon='youtube']   { --c1: #ff4b4b; --c2: #ffffff; --c3: #c4161c; --c4: #ff9a9a; }
+.wii-ch[data-icon='github']    { --c1: #6e7681; --c2: #2da44e; --c3: #8957e5; --c4: #0969da; }
+.wii-ch[data-icon='linkedin']  { --c1: #0a66c2; --c2: #4aa3e8; --c3: #9ad0f5; --c4: #0b4a8b; }
+.wii-ch[data-icon='mail']      { --c1: #38b6e8; --c2: #9ad9f5; --c3: #2c8fc9; --c4: #d6f0fb; }
+.wii-art {
+  position: relative;
+  animation: wii-logo 9s linear infinite;
+  animation-delay: calc(var(--i, 0) * -2.3s);
+}
+@keyframes wii-logo {
+  0%, 10% { opacity: 1; }
+  20%, 55% { opacity: 0; }
+  66%, 100% { opacity: 1; }
+}
+.wii-pop-tile .wii-art { animation: none; opacity: 1; }
+.wii-pop-tile .wii-live { animation-duration: 0s; display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .wii-live { display: none; }
+  .wii-art { animation: none; }
+}
+
+/* The disc that drops in and spins when a channel opens */
+.wii-disc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: var(--dsz, 14rem);
+  height: var(--dsz, 14rem);
+  margin: calc(var(--dsz, 14rem) / -2) 0 0 calc(var(--dsz, 14rem) / -2);
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.25));
+}
+.wii-disc svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Instagram: the logo stays put on a slowly shifting gradient. YouTube: the play button nudges forward and settles back. */
+.wii-ch[data-icon='instagram'] .wii-live,
+.wii-ch[data-icon='youtube'] .wii-live {
+  display: none;
+}
+.wii-ch[data-icon='instagram'] .wii-art,
+.wii-ch[data-icon='youtube'] .wii-art {
+  animation: none;
+  opacity: 1;
+}
+.wii-ch[data-icon='instagram'] .wii-face {
+  background: linear-gradient(120deg, #fdb94a, #f2523f, #d62976, #8a3ab9, #4f5bd5, #d62976, #f2523f, #fdb94a);
+  background-size: 300% 300%;
+  animation: wii-grad 7s ease-in-out infinite alternate;
+}
+@keyframes wii-grad {
+  from { background-position: 0% 30%; }
+  to { background-position: 100% 70%; }
+}
+.wii-yt-play,
+.wii-yt-play2 {
+  fill: #c4161c;
+}
+/* YouTube: a second play button slides in from the left and joins the first as a fast-forward icon,
+   the first leaves right, and the second slides to the centre (it takes the first one's place for the next loop). */
+.wii-yt-play {
+  animation: yt-a 6s infinite;
+}
+.wii-yt-play2 {
+  animation: yt-b 6s infinite;
+}
+@keyframes yt-a {
+  0%, 36% { transform: translateX(0); animation-timing-function: cubic-bezier(.3, .8, .3, 1); }
+  48%, 62% { transform: translateX(2.4px); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  76%, 99.9% { transform: translateX(16px); }
+  100% { transform: translateX(0); }
+}
+@keyframes yt-b {
+  0%, 36% { transform: translateX(-14px); animation-timing-function: cubic-bezier(.3, .8, .3, 1); }
+  48%, 62% { transform: translateX(-3.2px); animation-timing-function: cubic-bezier(.3, .8, .3, 1); }
+  76%, 99.9% { transform: translateX(0); }
+  100% { transform: translateX(-14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wii-ch[data-icon='instagram'] .wii-face,
+  .wii-yt-play,
+  .wii-yt-play2 { animation: none; }
+  .wii-yt-play2 { visibility: hidden; }
+}
+
+/* Messages: the envelope opens, shows a letter, closes, then ships off the right edge and flies back in from the left */
+.wii-ch[data-icon='mail'] .wii-live {
+  display: none;
+}
+.wii-ch[data-icon='mail'] .wii-art {
+  animation: none;
+  opacity: 1;
+}
+.ml-fly {
+  display: grid;
+  flex: none;
+  animation: ml-fly 8s ease-in-out infinite;
+}
+.ml-flap {
+  transform-box: view-box;
+  transform-origin: 12px 5.4px;
+  animation: ml-flap 8s ease-in-out infinite;
+}
+.ml-letter {
+  animation: ml-letter 8s ease-in-out infinite;
+  opacity: 0;
+}
+.wii-ch[data-icon='mail'] .wii-name {
+  animation: ml-name 8s ease-in-out infinite;
+}
+/* the label steps aside while the envelope is away, so it never flies through the text */
+@keyframes ml-name {
+  0%, 47% { opacity: 1; }
+  53%, 74% { opacity: 0; }
+  86%, 100% { opacity: 1; }
+}
+@keyframes ml-flap {
+  0%, 8% { transform: scaleY(1); }
+  17%, 30% { transform: scaleY(-1); }
+  39%, 100% { transform: scaleY(1); }
+}
+@keyframes ml-letter {
+  0%, 12% { opacity: 0; transform: translateY(0); }
+  21%, 27% { opacity: 1; transform: translateY(-3.4px); }
+  35%, 100% { opacity: 0; transform: translateY(0); }
+}
+@keyframes ml-fly {
+  0%, 48% { transform: translateX(0) rotate(0); animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+  60% { transform: translateX(80cqw) rotate(-12deg); }
+  60.1% { transform: translateX(-80cqw) rotate(0); animation-timing-function: cubic-bezier(.15, .7, .3, 1); }
+  76% { transform: translateX(2.2cqw) rotate(0); animation-timing-function: ease-in-out; }
+  81% { transform: translateX(-0.8cqw); }
+  86%, 100% { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ml-fly, .ml-flap, .ml-letter, .wii-ch[data-icon='mail'] .wii-name { animation: none; }
+}
+
+/* GitHub: a circuit board with slow blue current, and a cat whose tail wiggles. LinkedIn: the dot of the i pops out the top, vanishes, falls back and bounces into place. */
+.wii-ch[data-icon='github'] .wii-live,
+.wii-ch[data-icon='linkedin'] .wii-live {
+  display: none;
+}
+.wii-ch[data-icon='github'] .wii-art,
+.wii-ch[data-icon='linkedin'] .wii-art {
+  animation: none;
+  opacity: 1;
+}
+.wii-ch[data-icon='github'] .wii-face {
+  background: radial-gradient(ellipse at 30% 20%, #162536, #0a121c 70%);
+}
+.wii-pcb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wii-pcb path,
+.wii-pcb circle {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pcb-t path {
+  stroke: rgb(95 160 210 / 0.28);
+  stroke-width: 1.3;
+}
+.pcb-p circle {
+  stroke: rgb(95 160 210 / 0.4);
+  stroke-width: 1.1;
+}
+.pcb-s path {
+  stroke: #6fd6ff;
+  stroke-width: 1.8;
+  stroke-dasharray: 7 93;
+  stroke-dashoffset: 7;
+  filter: drop-shadow(0 0 2.5px #38b6e8);
+  animation: pcb-run var(--t, 10s) linear infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes pcb-run {
+  to { stroke-dashoffset: -93; }
+}
+.gh-tail {
+  transform-box: view-box;
+  transform-origin: 9px 20.1px;
+  animation: gh-wag 3.6s ease-in-out infinite;
+}
+@keyframes gh-wag {
+  0%, 52%, 100% { transform: rotate(0); }
+  10% { transform: rotate(-9deg); }
+  20% { transform: rotate(8deg); }
+  30% { transform: rotate(-6deg); }
+  40% { transform: rotate(4deg); }
+  47% { transform: rotate(-1.5deg); }
+}
+.li-dot {
+  animation: li-dot 5s linear infinite;
+}
+@keyframes li-dot {
+  0%, 52% { transform: translateY(0); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
+  60% { transform: translateY(-10px); }
+  64% { transform: translateY(-13px); animation-timing-function: step-end; }
+  66% { transform: translateY(-13px); animation-timing-function: cubic-bezier(.4, 0, 1, .8); }
+  78% { transform: translateY(0.5px); animation-timing-function: ease-out; }
+  85% { transform: translateY(-2.4px); animation-timing-function: ease-in; }
+  91% { transform: translateY(0.2px); animation-timing-function: ease-out; }
+  95% { transform: translateY(-0.7px); animation-timing-function: ease-in; }
+  100% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcb-s { display: none; }
+  .gh-tail,
+  .li-dot { animation: none; }
+}
+
+/* ---- Channel screen, like the real one: a big banner over a grey strip with two wide buttons; the bottom bar steps aside ---- */
+.wii .wii-bar {
+  transition: opacity 0.25s;
+}
+.wii.is-channel .wii-bar {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: none;
+}
+.wii .wii-pop-panel {
+  inset: 0;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+}
+.wii .wii-pop-tab {
+  display: none;
+}
+.wii .wii-pop-card {
+  position: relative;
+  display: block;
+  padding: 0;
+}
+.wii .wii-pop .wii-pop-tile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  filter: none;
+  transform: none;
+  border-radius: 0;
+}
+.wii .wii-pop-tile .wii-face {
+  clip-path: none;
+}
+.wii .wii-pop-tile .wii-rim {
+  display: none;
+}
+.wii .wii-pop-tile .wii-art {
+  gap: 3.5cqw;
+}
+.wii .wii-pop-tile .wii-ic {
+  width: 17cqw;
+  height: 17cqw;
+}
+.wii .wii-pop-tile .wii-name {
+  font-size: 8cqw;
+}
+.wii .wii-pop-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.wii .wii-pop-sub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.1rem;
+  z-index: 1;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(0.95rem, 1.8cqmin, 1.4rem);
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.55);
+}
+.wii .wii-pop-btns {
+  flex-wrap: nowrap;
+  gap: 4cqw;
+  padding: 1.6cqh 2cqw 2.2cqh;
+  background: linear-gradient(#d9d9d3, #c8c8c1);
+  border-top: 2px solid #a9aaa5;
+}
+.wii .wii-pop-btns .wii-pill {
+  flex: 0 1 28cqw;
+  min-width: 0;
+  padding: 0;
+  height: clamp(3.4rem, 11cqh, 6.4rem);
+  border: 3px solid #8fd3ec;
+  border-radius: 999px;
+  background: linear-gradient(#fff 0%, #eef1f5 45%, #d9dee6 100%);
+  box-shadow: inset 0 3px 3px rgb(255 255 255 / 0.9), inset 0 -3px 6px rgb(120 140 160 / 0.25), 0 2px 5px rgb(0 0 0 / 0.18);
+  color: #222;
+  font-size: clamp(1.3rem, 3.4cqh, 2.2rem);
+  font-weight: 400;
+}
+.wii .wii-pop-btns .wii-pill:hover,
+.wii .wii-pop-btns .wii-pill:focus-visible {
+  border-color: #38b6e8;
+  box-shadow: inset 0 3px 3px rgb(255 255 255 / 0.9), 0 0 0 3px rgb(56 182 232 / 0.35), 0 0 18px rgb(56 182 232 / 0.6);
+  transform: scale(1.03);
+}
+.wii .wii-pop-btns .wii-pill.go {
+  color: #222;
+}
+.wii .wii-pop-btns .wii-pill[hidden] {
+  display: none;
+}
+@media not all and (min-width: 1000px) and (min-height: 560px) and (pointer: fine) {
+  /* three buttons (Menu, Copy address, Send Email) have to fit on one line */
+  .wii .wii-pop-btns {
+    gap: 2.5cqw;
+  }
+  .wii .wii-pop-btns .wii-pill {
+    flex: 1 1 0;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+}
+.wii.is-channel .wii-main {
+  position: static;
+}
+
+/* Blue arrows on the channel screen: flip to the next or previous channel */
+.wii-pop-nav {
+  appearance: none;
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: clamp(2.2rem, 5cqw, 3.6rem);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: transform 0.14s, filter 0.14s;
+  -webkit-tap-highlight-color: transparent;
+}
+.wii-pop-nav[hidden] {
+  display: none;
+}
+.wii-pop-nav.prev { left: 2.2cqw; }
+.wii-pop-nav.next { right: 2.2cqw; }
+.wii-pop-nav svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
+}
+.wii-pop-nav path {
+  fill: #5ec6ee;
+  stroke: #e9f9ff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.wii-pop-nav:hover,
+.wii-pop-nav:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 8px #8fe0ff) drop-shadow(0 0 16px rgb(56 182 232 / 0.8));
+}
+.wii-pop-nav.prev:hover, .wii-pop-nav.prev:focus-visible { transform: translateY(-50%) translateX(-4px); }
+.wii-pop-nav.next:hover, .wii-pop-nav.next:focus-visible { transform: translateY(-50%) translateX(4px); }
+.wii-pop-nav:active { transform: translateY(-50%) scale(0.92); }
+
+/* ---- Phones: one bottom bar everywhere. The other screens' tab bar has the Contact screen's curved shape,
+   height and pill buttons (Menu, About, Projects, Media, Contact), in the page's own colours. ---- */
+.osd-curve {
+  display: none;
+}
+@media not all and (min-width: 1000px) and (min-height: 560px) and (pointer: fine) {
+  body[data-page='home'] {
+    --bar-h: calc(7.8rem + env(safe-area-inset-bottom));
+  }
+  html[data-pane='menu'] body[data-page='home'] {
+    --bar-h: 0px;
+  }
+  html body[data-page='home'] .osd {
+    height: var(--bar-h);
+    gap: 0.3rem;
+    align-items: stretch;
+    padding: 3rem 0.8rem calc(0.7rem + env(safe-area-inset-bottom));
+    background: none;
+    border: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .osd-curve {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    filter: drop-shadow(0 -2px 3px rgb(0 0 0 / 0.3));
+  }
+  .osd-curve .fill {
+    fill: rgb(var(--ph-rgb) / 0.14);
+  }
+  .osd-curve .line {
+    fill: none;
+    stroke: var(--ph);
+    stroke-width: 3;
+  }
+  html body[data-page='home'] .osd .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    height: 100%;
+    min-width: 0;
+    padding: 0 0.1rem;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    border: 3px solid var(--ph);
+    border-radius: 999px;
+    background: rgb(var(--ph-rgb) / 0.1);
+  }
+  html body[data-page='home'] .osd-tabs .btn:last-child {
+    border: 3px solid var(--ph);
+  }
+  html body[data-page='home'] .osd .btn[aria-current] {
+    border-color: var(--ph);
+  }
+  /* Contact's own bar: the same five, a touch smaller so they fit */
+  .wii-pill.sm {
+    font-size: 0.85rem;
+  }
+}
+.wii-nav .wii-pill[aria-current] {
+  background: linear-gradient(#8fd3ec, #38b6e8);
+  border-color: #38b6e8;
+  color: #fff;
+}
+
+/* Phones: the AD logo, small, in the clear strip at the top left (same line as the sound switch) */
+.wii-brand {
+  display: none;
+}
+@media not all and (min-width: 1000px) and (min-height: 560px) and (pointer: fine) {
+  .wii-brand {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    top: calc(env(safe-area-inset-top) + 1.75rem);
+    left: var(--gutter);
+    width: 3.6rem;
+    height: auto;
+    transform: translateY(-50%);
+    color: #5b636c;
+    filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.9));
+    pointer-events: none;
+  }
+}
+
+/* ============================================================
+   DESKTOP NAVIGATION.
+   - A bar at the bottom of the screen on every page except the home menu (Contact has its own, same shape):
+     the same curved bar and rounded buttons as phones, in each page's colours.
+   - Sound and Full screen are keys built into the TV frame, beside the power light.
+   - Back buttons (Projects' Back, About's Reboot) are in the top left corner of the screen.
+   ============================================================ */
+@media (min-width: 1000px) and (min-height: 560px) and (pointer: fine) {
+  .monitor {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .pane[data-pane='about'],
+  .pane[data-pane='projects'] {
+    padding-top: 3rem;
+  }
+  .pj > .pane-head,
+  .reboot {
+    top: 0.7rem;
+  }
+
+  /* The bar */
+  html body .osd {
+    position: relative;
+    height: 8rem;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.9rem;
+    align-items: stretch;
+    padding: 3.5rem max(1.6rem, calc(50% - 31rem)) 0.9rem;
+    background: none;
+    border: 0;
+  }
+  html body .osd .osd-tabs {
+    display: contents;
+  }
+  .osd-curve {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    filter: drop-shadow(0 -2px 3px rgb(0 0 0 / 0.3));
+  }
+  .osd-curve .fill {
+    fill: rgb(var(--ph-rgb) / 0.14);
+  }
+  .osd-curve .line {
+    fill: none;
+    stroke: var(--ph);
+    stroke-width: 3;
+  }
+  .osd .m-dots,
+  .osd .tri {
+    display: none;
+  }
+  html body .osd .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    height: 100%;
+    min-width: 0;
+    padding: 0 0.4rem;
+    white-space: nowrap;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    border: 3px solid var(--ph);
+    border-radius: 999px;
+    background: rgb(var(--ph-rgb) / 0.1);
+  }
+  html body .osd .btn:hover,
+  html body .osd .btn:focus-visible,
+  html body .osd .btn[aria-current] {
+    background: linear-gradient(#fafbff, #d6ddff);
+    color: var(--on-ph);
+    text-shadow: none;
+  }
+  .wii-nav {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  /* Sound + Full screen: keys in the TV frame, left of the power light */
+  html body .hud {
+    position: fixed;
+    z-index: 3;
+    bottom: 0;
+    height: var(--bz-b);
+    right: calc(var(--bz) * 1.5 + clamp(9px, 1.55vmin, 19px) * 8.2);
+    display: flex;
+    align-items: center;
+    gap: clamp(6px, 1vmin, 14px);
+    padding: 0;
+  }
+  html body .hud .btn {
+    position: relative;
+    height: calc(var(--bz-b) * 0.5);
+    min-height: 0;
+    aspect-ratio: 1.35;
+    padding: calc(var(--bz-b) * 0.11) 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #b4b7c4;
+    text-shadow: none;
+    background: linear-gradient(#47474f, #2c2c32);
+    border: 1px solid #141417;
+    border-radius: 6px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 2px 0 #0a0a0c, 0 4px 8px rgb(0 0 0 / 0.5);
+    transition: color 0.12s, background 0.12s;
+  }
+  html body .hud .btn svg {
+    display: block;
+    height: 100%;
+    width: auto;
+  }
+  html body .hud [data-sound][data-state='on'] {
+    color: #5dff8a;
+  }
+  html body .hud .btn:hover,
+  html body .hud .btn:focus-visible {
+    color: #fff;
+    background: linear-gradient(#56565f, #35353c);
+  }
+  html body .hud .btn:active {
+    transform: translateY(2px);
+  }
+}
+
+/* ============================================================
+   DESKTOP NAV, take two: neutral graphite (works on every page's colours) and it hides itself.
+   The bar floats over the bottom of the screen (no layout row), slides away when idle, and
+   returns when the pointer nears the bottom edge, on Tab, or when the page changes.
+   ============================================================ */
+@media (min-width: 1000px) and (min-height: 560px) and (pointer: fine) {
+  .monitor,
+  html[data-pane='media'] .monitor {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  html body[data-page] .osd {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    background: none;
+    transition: transform 0.32s cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+  html[data-pane='media'] body[data-page] .osd {
+    grid-row: auto;
+  }
+  html[data-navhide] body[data-page] .osd {
+    transform: translateY(100%);
+    pointer-events: none;
+  }
+  /* The tab that opens the bar */
+  .nav-tab {
+    display: none;
+  }
+  body[data-page] .nav-tab {
+    display: flex;
+  }
+  html[data-pane='menu'] body[data-page] .nav-tab,
+  html[data-pane='menu'] body[data-page='home'] .nav-tab,
+  html[data-pane='contact'] body[data-page] .nav-tab {
+    display: none; /* Contact keeps its bar showing all the time */
+  }
+}
+@media (min-width: 1000px) and (min-height: 560px) and (pointer: fine) {
+  .nav-tab {
+    position: fixed;
+    z-index: 7;
+    left: 50%;
+    bottom: var(--bz-b); /* sits on the glass's lower edge, inside the screen */
+    transform: translateX(-50%);
+    align-items: center;
+    gap: 0.5em;
+    padding: 0 1.6rem;
+    height: 1.9rem;
+    font: inherit;
+    font-size: 0.95rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #d4d6de;
+    background: rgb(22 23 27 / 0.82); /* same fill as the bar, so the tab reads as part of it */
+    border: 2px solid #8b8e9a;
+    border-bottom: 0;
+    border-radius: 0.9rem 0.9rem 0 0;
+    cursor: pointer;
+    transition: bottom 0.32s cubic-bezier(0.3, 0.8, 0.3, 1), color 0.15s;
+    animation: navtab-nudge 2.4s ease-in-out 1s 2;
+  }
+  html:not([data-navhide]) .nav-tab {
+    bottom: calc(var(--bz-b) + var(--navh, 8rem) * 0.64 - 1px); /* rests on the dip in the bar's curve */
+  }
+  html:not([data-navhide]) .nav-tab span {
+    transform: rotate(180deg);
+  }
+  .nav-tab span {
+    font-size: 0.7em;
+  }
+  .nav-tab:hover {
+    color: #15161a;
+    background: linear-gradient(#f1f2f6, #cfd2db);
+  }
+  @keyframes navtab-nudge {
+    0%, 100% { transform: translateX(-50%); }
+    50% { transform: translateX(-50%) translateY(-0.35rem); }
+  }
+}
+@media (min-width: 1000px) and (min-height: 560px) and (pointer: fine) {
+  /* neutral colours (every page except Contact, which keeps its own white and aqua bar) */
+  .osd-curve .fill {
+    fill: rgb(22 23 27 / 0.82);
+  }
+  .osd-curve .line {
+    stroke: #8b8e9a;
+  }
+  html body .osd .btn {
+    position: relative;
+    z-index: 1; /* above the bar's curve art */
+    color: #d4d6de;
+    text-shadow: none;
+    border: 2px solid #8b8e9a;
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: none;
+  }
+  html body .osd .btn:hover,
+  html body .osd .btn:focus-visible,
+  html body .osd .btn[aria-current] {
+    color: #15161a;
+    background: linear-gradient(#f1f2f6, #cfd2db);
+    border-color: #f1f2f6;
+    transform: none;
+    box-shadow: none;
+    outline: none;
+  }
+  html body .osd .btn:focus-visible {
+    box-shadow: 0 0 0 2px #15161a, 0 0 0 4px #f1f2f6;
+  }
+}
+
+.nav-tab {
+  display: none; /* desktop only, see the desktop nav block */
+}
+
+/* Contact (desktop): the bar is always showing, a little taller so the pills sit well inside its curve */
+@media (min-width: 1000px) and (min-height: 560px) and (pointer: fine) {
+  .wii {
+    --wbar: clamp(7.6rem, 19cqh, 9.6rem);
+  }
+  .wii-dock {
+    inset: 47% 0 calc(var(--wbar) * 0.13) 0;
+  }
 }

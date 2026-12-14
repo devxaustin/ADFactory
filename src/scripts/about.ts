@@ -90,7 +90,7 @@ function boot(afterIntro = false) {
     stage.dispatchEvent(new CustomEvent('logostate'));
   }
 
-  const lines = ['> MOUNT PROTOTYPE LINE ..... OK', '> MOUNT PRODUCTION LINE .... OK', '> MOUNT SHIPPING DOCK ..... OK', '> RENDER AD.MARK'];
+  const lines = ['> MOUNT CONCEPT LINE ....... OK', '> MOUNT PROTOTYPE LINE ..... OK', '> MOUNT PRODUCT DOCK ....... OK', '> RENDER AD.MARK'];
   log.replaceChildren();
   lines.forEach((l, i) =>
     at(i * 340, () => {
@@ -146,31 +146,8 @@ function boot(afterIntro = false) {
   });
 }
 
-let waiting = false;
-function introSeen() {
-  try {
-    return sessionStorage.getItem('adf-intro') === '1';
-  } catch {
-    return true;
-  }
-}
-function enter(afterIntro = false) {
+function enter() {
   clear();
-  // First time here this visit: the site intro plays first, then the boot starts.
-  if (!reduce.matches && !introSeen()) {
-    if (!waiting) {
-      waiting = true;
-      document.addEventListener(
-        'intro:done',
-        (e) => {
-          waiting = false;
-          if (!pane.hidden) enter(!!(e as CustomEvent).detail?.handoff);
-        },
-        { once: true },
-      );
-    }
-    return;
-  }
   let seen = false;
   try {
     seen = sessionStorage.getItem(KEY) === '1';
@@ -179,7 +156,7 @@ function enter(afterIntro = false) {
     settle();
     return;
   }
-  boot(afterIntro);
+  boot();
 }
 
 // Skip the boot with a tap, click or key.
@@ -194,14 +171,12 @@ const skip = () => {
 pane.addEventListener('pointerdown', skip);
 document.addEventListener('keydown', () => pane.hidden || skip());
 
-// Reboot: play the whole thing again (site intro, then the boot).
+// Reboot: play the boot sequence again.
 pane.querySelector('[data-reboot]')?.addEventListener('click', () => {
   try {
-    sessionStorage.removeItem('adf-intro');
     sessionStorage.removeItem(KEY);
   } catch {}
   enter();
-  document.dispatchEvent(new CustomEvent('intro:replay'));
 });
 
 for (const c of cells) {

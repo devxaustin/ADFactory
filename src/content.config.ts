@@ -9,10 +9,10 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
-    stage: z.enum(['prototype', 'production', 'shipped']),
+    stage: z.enum(['concept', 'prototype', 'product']),
     type: z.enum(['software', 'art', 'music', 'school', 'other']),
     year: z.number().int(),
-    // Production stage only: how far along it is, 0 to 100.
+    // Prototype stage only: how far along it is, 0 to 100.
     progress: z.number().min(0).max(100).optional(),
     tags: z.array(z.string()).default([]),
     links: z

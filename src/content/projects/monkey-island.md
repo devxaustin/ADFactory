@@ -1,7 +1,7 @@
 ---
 title: Monkey Island
 summary: A top-down pixel adventure rebuilt for the browser from my Java class project. Explore five areas, trade items, and build a raft off the island.
-stage: production
+stage: prototype
 type: software
 year: 2026
 progress: 50

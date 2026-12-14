@@ -1,7 +1,7 @@
 ---
 title: Python Lab
 summary: A study tool for Python. Flashcards with spaced repetition, quizzes, and coding exercises that run real Python right in the browser.
-stage: production
+stage: prototype
 type: school
 year: 2026
 progress: 70

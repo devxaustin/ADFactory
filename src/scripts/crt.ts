@@ -21,11 +21,12 @@ if (root.classList.contains('boot') && monitor) {
 }
 
 // Fullscreen (hidden where the browser can't do it, like iPhone Safari)
-const fs = document.querySelector<HTMLButtonElement>('[data-fullscreen]');
-if (fs && document.fullscreenEnabled) {
-  fs.hidden = false;
-  fs.addEventListener('click', () => {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void root.requestFullscreen();
-  });
+if (document.fullscreenEnabled) {
+  for (const fs of document.querySelectorAll<HTMLButtonElement>('[data-fullscreen]')) {
+    fs.hidden = false;
+    fs.addEventListener('click', () => {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      else void root.requestFullscreen();
+    });
+  }
 }

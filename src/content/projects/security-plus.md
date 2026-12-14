@@ -1,7 +1,7 @@
 ---
 title: Security+ V8 Lab
 summary: Study tool for CompTIA Security+ V8 (SY0-801), organized by the five exam domains, with flashcards, practice questions, and matching drills.
-stage: production
+stage: prototype
 type: school
 year: 2026
 progress: 60

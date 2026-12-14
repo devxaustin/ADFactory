@@ -1,5 +1,5 @@
-// Site intro, three acts: concept (blue wireframe on white) -> in production (concrete, red lights, caution
-// tape) -> shipped (the CRT powers on and the polished metal logo drops in). Plays once per visit, Skip ends it.
+// Site intro, three acts: concept (blue wireframe on white) -> prototype (concrete, red lights, caution
+// tape) -> product (the CRT powers on and the polished metal logo drops in). Plays once per visit, Skip ends it.
 import * as THREE from 'three';
 import { buildLogo, makeRenderer } from './models';
 import { burst } from './static';
@@ -164,7 +164,7 @@ function run(el: HTMLElement) {
     mesh.material = concrete;
     pivot.rotation.set(0, 0, 0);
     scene.environmentIntensity = 0.22;
-    caption('In production');
+    caption('Prototype');
   }
   function enterAct3() {
     setAct(3);
@@ -269,12 +269,12 @@ function run(el: HTMLElement) {
           } else {
             vy = 0;
             landed = true;
-            caption('Shipped');
+            caption('Product');
           }
         }
       }
       if (landed && flyStart < 0) {
-        // Hold a beat on "Shipped", then carry the logo over to where it rests on the About screen.
+        // Hold a beat on "Product", then carry the logo over to where it rests on the About screen.
         flyStart = t + 0.9;
       }
       if (flyStart >= 0 && t >= flyStart) {

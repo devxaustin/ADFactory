@@ -1,7 +1,7 @@
 ---
 title: Spanish Lab
 summary: Spanish practice from greetings to the preterite, with flashcards, quizzes, conjugation typing drills, and a little Canarian Spanish.
-stage: production
+stage: prototype
 type: school
 year: 2026
 progress: 60

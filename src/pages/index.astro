@@ -2,10 +2,12 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ModelStage from '../components/ModelStage.astro';
+import ContactMenu from '../components/ContactMenu.astro';
+import { LOGO_OUTER, LOGO_HOLE } from '../data/logo';
 import { site, channels, menuModels, projectCategories } from '../data/site';
 
-// The line runs prototype -> production -> shipped, oldest first within each station.
-const stageOrder = { prototype: 0, production: 1, shipped: 2 } as const;
+// The line runs concept -> prototype -> product, oldest first within each station.
+const stageOrder = { concept: 0, prototype: 1, product: 2 } as const;
 const items = (await getCollection('projects'))
   .filter((p) => !p.data.hidden)
   .sort(
@@ -16,21 +18,25 @@ const items = (await getCollection('projects'))
   );
 
 const counts = {
+  concept: items.filter((p) => p.data.stage === 'concept').length,
   prototype: items.filter((p) => p.data.stage === 'prototype').length,
-  production: items.filter((p) => p.data.stage === 'production').length,
-  shipped: items.filter((p) => p.data.stage === 'shipped').length,
+  product: items.filter((p) => p.data.stage === 'product').length,
 };
 const outCells = [
-  { key: 'prototype', label: 'Prototypes', look: 'Wireframe' },
-  { key: 'production', label: 'In production', look: 'Cast' },
-  { key: 'shipped', label: 'Shipped', look: 'Polished' },
+  { key: 'concept', label: 'Concepts', look: 'Wireframe' },
+  { key: 'prototype', label: 'Prototypes', look: 'Cast' },
+  { key: 'product', label: 'Products', look: 'Polished' },
 ] as const;
+
+// The AD monogram (outline is y-up, so flip it)
+const trace = (pts: [number, number][]) => 'M' + pts.map(([x, y]) => `${x} ${-y}`).join('L') + 'Z';
+const logoPath = trace(LOGO_OUTER) + trace(LOGO_HOLE);
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
 // Menu models with any .glb file turned into a URL under the site's base path.
 const menuStage = Object.fromEntries(
-  Object.entries(menuModels).map(([k, m]) => [k, { kind: m.kind, file: m.file ? `${base}models/${m.file}` : undefined, rotate: m.rotate, tint: m.tint, textures: m.textures ? `${base}models/${m.textures}` : undefined }]),
+  Object.entries(menuModels).map(([k, m]) => [k, { kind: m.kind, file: m.file ? `${base}models/${m.file}` : undefined, rotate: m.rotate, tint: m.tint, textures: m.textures ? `${base}models/${m.textures}` : undefined, sway: m.sway }]),
 );
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -46,8 +52,8 @@ const rgb = (h: string) => {
   const n = parseInt(h.slice(1), 16);
   return `${n >> 16} ${(n >> 8) & 255} ${n & 255}`;
 };
-const stageName = { prototype: 'Prototype', production: 'In production', shipped: 'Shipped' } as const;
-const stageColor = { prototype: 'var(--c-cyan)', production: 'var(--c-amber)', shipped: 'var(--c-lime)' } as const;
+const stageName = { concept: 'Concept', prototype: 'Prototype', product: 'Product' } as const;
+const stageColor = { concept: 'var(--c-cyan)', prototype: 'var(--c-amber)', product: 'var(--c-lime)' } as const;
 const first = cats[0];
 const href = (h: string) => (h.startsWith('/') ? `${base}${h.slice(1)}` : h);
 
@@ -68,12 +74,13 @@ const menu = [
         <i class="menu-shadow"></i>
       </div>
       <div class="menu-hero">
-        <p class="kicker">AD Factory TV</p>
-        <h1 id="menu-h">{site.name}</h1>
-        <p class="lede">{site.about.headline}</p>
+        <h1 id="menu-h">
+          <span class="sr-only">{site.name}</span>
+          <svg class="menu-logo" viewBox="-0.505 -0.2264 1.01 0.4528" aria-hidden="true"><path d={logoPath} fill="currentColor" fill-rule="evenodd"></path></svg>
+        </h1>
         <div class="status">
           <span>Signal: locked</span>
-          <span>Stations: prototype, production, shipped</span>
+          <span>Stations: concept, prototype, product</span>
         </div>
       </div>
 
@@ -104,19 +111,6 @@ const menu = [
       </div>
     </div>
   </section>
-
-  <!-- INTRO: concept -> in production -> shipped. Plays once per visit (see src/scripts/intro.ts). -->
-  <div class="intro-screen" id="intro" data-act="1" aria-hidden="true">
-    <div class="intro-bg bg1"><span class="blue-title"><b>Proto 001</b><i>AD monogram / rev 0.1</i></span></div>
-    <div class="intro-bg bg2">
-      <i class="beacon l"></i><i class="beacon r"></i><i class="redwash"></i>
-      <i class="tape a"></i><i class="tape b"></i>
-    </div>
-    <canvas class="intro-gl" id="intro-gl"></canvas>
-    <canvas class="crt-static intro-static" id="intro-static"></canvas>
-    <p class="intro-cap" id="intro-cap"></p>
-    <button class="intro-skip" id="intro-skip" type="button">Skip &#9656;</button>
-  </div>
 
   <!-- ABOUT -->
   <section class="pane" data-pane="about" aria-labelledby="about-h" hidden>
@@ -238,7 +232,7 @@ const menu = [
                           </p>
                           {p.data.image && <img class="cover" src={`${base}${p.data.image.replace(/^\//, '')}`} alt="" />}
                           <p class="summary">{p.data.summary}</p>
-                          {p.data.stage === 'production' && (
+                          {p.data.stage === 'prototype' && (
                             <div class="meter" role="img" aria-label={`${p.data.progress ?? 0} percent complete`}>
                               {Array.from({ length: 10 }, (_, n) => (
                                 <span class:list={['seg', { on: n < filled }]} style={`--n:${n}`} />
@@ -353,35 +347,9 @@ const menu = [
     </div>
   </section>
 
-  <!-- CONTACT -->
+  <!-- CONTACT: a Wii Menu -->
   <section class="pane" data-pane="contact" aria-labelledby="contact-h" hidden>
-    <div class="split">
-      <div class="text-screen">
-        <p class="prompt">&gt; OPEN CHANNEL</p>
-        <h2 id="contact-h">Contact</h2>
-        <p class="lede">{site.contact.intro}</p>
-        <ul class="links">
-          {
-            site.contact.links.map((l) => (
-              <li>
-                <a
-                  href={l.href}
-                  target={l.href.startsWith('mailto:') ? undefined : '_blank'}
-                  rel="noopener noreferrer"
-                >
-                  <span>{l.label}</span>
-                  {l.text}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-        <p class="prompt">&gt; <i class="cursor"></i></p>
-      </div>
-      <aside class="side">
-        <ModelStage kind={site.contact.model.kind} tag={site.contact.model.tag} label={site.contact.model.label} file={site.contact.model.file} />
-      </aside>
-    </div>
+    <ContactMenu links={site.contact.links} email={site.contact.email} intro={site.contact.intro} />
   </section>
 </Base>
 
@@ -393,5 +361,5 @@ const menu = [
   import '../scripts/projects.ts';
   import '../scripts/tv.ts';
   import '../scripts/about.ts';
-  import '../scripts/intro.ts';
+  import '../scripts/contact.ts';
 </script>

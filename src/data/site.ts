@@ -1,12 +1,12 @@
 // Everything you'd want to edit on the About, Contact, and Media screens lives here.
 // Projects live in src/content/projects (one markdown file each).
 
-export type ModelKind = 'gear' | 'logo' | 'phone' | 'cartridge' | 'tv' | 'controller' | 'ipod' | 'books';
+export type ModelKind = 'gear' | 'logo' | 'info' | 'phone' | 'cartridge' | 'tv' | 'controller' | 'ipod' | 'books';
 
 // Home menu (desktop): the 3D object that floats on the screen while each line is highlighted.
 // Stand-in kinds: gear, phone, cartridge, tv. For your own, drop a .glb in public/models/ and set `file`.
-export const menuModels: Record<'about' | 'projects' | 'media' | 'contact', { kind: ModelKind; file?: string; rotate?: [number, number, number]; tint?: string; textures?: string }> = {
-  about: { kind: 'logo' },
+export const menuModels: Record<'about' | 'projects' | 'media' | 'contact', { kind: ModelKind; file?: string; rotate?: [number, number, number]; tint?: string; textures?: string; sway?: boolean }> = {
+  about: { kind: 'info', sway: true }, // sway = rock side to side and follow the pointer instead of spinning, so the "i" never shows backwards
   projects: { kind: 'cartridge', file: 'cd.fbx', rotate: [-70, 0, 0], textures: 'cd-textures' },
   // rotate = degrees [x, y, z] to turn a model that loads sideways or upside down. textures = a folder under public/models/ holding base.jpg, emissive.jpg, normal.jpg, orm.jpg for a model that came without textures.
   // (tint: '#rrggbb' is a plain-color fallback for the same case.)
@@ -66,8 +66,8 @@ export const site = {
     headline: 'I build software, games, art, and music.',
     paragraphs: [
       "I'm a college student heading into IT, and I like building things end to end: software, AI products, automation, and the product decisions behind them.",
-      'This site works like a factory floor. Early ideas show up as prototypes, things I am actively building sit in production, and finished work ships.',
-      'Press Esc or the Menu button to get back to the main menu.',
+      'This site works like a factory floor. Everything starts as a concept. Once I am building it, it becomes a prototype, and when it is finished it becomes a product.',
+      'Press Esc or the Home button to get back to the Home screen.',
     ],
     // The 3D object beside the About text. `kind` picks the built-in stand-in ('gear' or 'phone').
     // To use your own model, drop a .glb in public/models/ and set `file: 'yourmodel.glb'`.
@@ -75,13 +75,17 @@ export const site = {
   },
 
   contact: {
-    intro: 'Want to talk, collaborate, or just say hi? Open a line.',
-    model: { kind: 'phone' as ModelKind, tag: 'Specimen 02', label: 'Rotary telephone', file: 'old-phone-web.glb' as string | undefined },
+    intro: 'Want to talk, collaborate, or just say hi? Pick a channel.',
+    // The messages button on the Wii Menu opens a popup with this address.
+    email: 'adevereuxjr23@outlook.com',
+    // Each link is one channel on the Wii Menu (12 slots, the rest stay empty).
+    // `icon` is github, linkedin, youtube, instagram or mail; anything else shows just the name.
+    // To give a new icon its own colours, add a `.wii-ch[data-icon='name']` rule near the end of global.css.
     links: [
-      { label: 'GitHub', text: 'github.com/devxaustin', href: 'https://github.com/devxaustin' },
-      { label: 'LinkedIn', text: 'linkedin.com/in/austin-devereux-jr-0a05a52b7', href: 'https://www.linkedin.com/in/austin-devereux-jr-0a05a52b7' },
-      // Add more. An email link looks like:
-      // { label: 'Email', text: 'you@example.com', href: 'mailto:you@example.com' },
+      { label: 'Instagram', text: '@devxaustin', href: 'https://www.instagram.com/devxaustin/', icon: 'instagram' },
+      { label: 'YouTube', text: '@devxaustin', href: 'https://www.youtube.com/@devxaustin', icon: 'youtube' },
+      { label: 'GitHub', text: 'github.com/devxaustin', href: 'https://github.com/devxaustin', icon: 'github' },
+      { label: 'LinkedIn', text: 'linkedin.com/in/austin-devereux-jr-0a05a52b7', href: 'https://www.linkedin.com/in/austin-devereux-jr-0a05a52b7', icon: 'linkedin' },
     ],
   },
 };

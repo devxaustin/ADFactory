@@ -6,9 +6,11 @@ export const order = ['menu', 'about', 'projects', 'media', 'contact'] as const;
 export type Screen = (typeof order)[number];
 
 const legacy: Record<string, Screen> = {
+  concept: 'projects',
   prototype: 'projects',
-  production: 'projects',
-  shipped: 'projects',
+  product: 'projects',
+  production: 'projects', // old links
+  shipped: 'projects', // old links
 };
 
 const root = document.documentElement;

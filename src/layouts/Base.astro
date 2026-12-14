@@ -11,7 +11,7 @@ interface Props {
 }
 
 const {
-  title = 'Austin Devereux Jr.',
+  title = 'devxaustin',
   description = 'Projects, art, and music from Austin Devereux Jr., arranged by how finished they are.',
   current,
 } = Astro.props;
@@ -49,6 +49,15 @@ const screens = [
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#0a28dc" />
+    <!-- Home-screen app: own icon, full screen with no browser bars, content runs under the status bar (safe areas are handled in CSS) -->
+    <link rel="manifest" href={`${base}manifest.webmanifest`} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${base}favicon-32.png`} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ADFactory" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>{title}</title>
     <script is:inline>
       // Runs before first paint: decide whether to play the power-on animation.
@@ -130,10 +139,6 @@ const screens = [
           }
         </div>
       </div>
-      <header class="hud">
-        <button class="btn sm" type="button" data-sound aria-pressed="true"><span data-sound-label>Sound on</span></button>
-        <button class="btn sm" type="button" data-fullscreen hidden>Full screen</button>
-      </header>
       <!-- Phones: the header is hidden there, so the sound switch lives in the top strip instead -->
       <button class="snd-m" type="button" data-sound aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><path d="M3 9h4l5-5v16l-5-5H3z" /><g class="snd-on"><rect x="15" y="9" width="2" height="6" /><rect x="18" y="6" width="2" height="12" /></g><g class="snd-off"><path d="M15 9h2v2h-2zM17 11h2v2h-2zM19 9h2v2h-2zM19 13h2v2h-2zM15 13h2v2h-2z" /></g></svg><span class="sr-only" data-sound-label>Sound off</span></button>
 
@@ -142,7 +147,12 @@ const screens = [
       </main>
 
       <nav class="osd" aria-label="Screens">
-        <a class="btn" href={`${base}#menu`} data-nav="menu"><i class="tri left"></i> Menu</a>
+        <!-- Phones: the same curved bar as the Contact screen, in the page's own colours -->
+        <svg class="osd-curve" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="fill" d="M0 10C190 10 270 36 500 36C730 36 810 10 1000 10L1000 100L0 100Z"></path>
+          <path class="line" d="M0 10C190 10 270 36 500 36C730 36 810 10 1000 10" vector-effect="non-scaling-stroke"></path>
+        </svg>
+        <a class="btn" href={`${base}#menu`} data-nav="menu"><i class="tri left"></i> Home</a>
         <div class="osd-tabs">
           {
             screens.map((s) => (
@@ -164,6 +174,15 @@ const screens = [
       </nav>
     </div>
 
+    <!-- Desktop: sound + full screen are keys in the TV frame, beside the power light (hidden on phones) -->
+    <!-- Desktop: the tab that opens the bottom navigation (hidden on phones and on the main menu) -->
+    <button class="nav-tab" type="button" tabindex="-1" aria-hidden="true"><span>&#9650;</span> Menu</button>
+
+    <header class="hud">
+      <button class="btn sm" type="button" data-sound aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><path d="M3 9h4l5-5v16l-5-5H3z" /><g class="snd-on"><rect x="15" y="9" width="2" height="6" /><rect x="18" y="6" width="2" height="12" /></g><g class="snd-off"><path d="M15 9h2v2h-2zM17 11h2v2h-2zM19 9h2v2h-2zM19 13h2v2h-2zM15 13h2v2h-2z" /></g></svg><span class="sr-only" data-sound-label>Sound on</span></button>
+      <button class="btn sm" type="button" data-fullscreen hidden aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor"><path d="M3 3h7v2H5v5H3zM14 3h7v7h-2V5h-5zM3 14h2v5h5v2H3zM19 14h2v7h-7v-2h5z" /></svg></button>
+    </header>
+
     <!-- The CRT layer. Purely visual: never takes clicks, hidden from screen readers. -->
     <div class="crt" aria-hidden="true">
       <canvas class="crt-static" id="crt-static"></canvas>
@@ -177,6 +196,7 @@ const screens = [
 
     <script>
       import '../scripts/crt.ts';
+      import '../scripts/navhide.ts';
     </script>
   </body>
 </html>

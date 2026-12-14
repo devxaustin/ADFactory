@@ -6,7 +6,7 @@ Last updated: 2026-12-01 (Study category and study engine; earlier: 2026-11-13 (
 
 ## 1. Concept and non-negotiables
 
-- Portfolio/landing page for Austin's work (art, music, games, school and personal projects). Factory idea: things move from prototype, to in production, to shipped.
+- Portfolio/landing page for Austin's work (art, music, games, school and personal projects). Factory idea: things move from concept, to prototype, to product.
 - Look: a CRT monitor with a blue on-screen-display menu. Brutalist, minimal, industrial, retro-futurist.
 - Four screens: About, Projects, Media, Contact. Home is the OSD menu.
 - Most visitors will arrive from Instagram, so **mobile matters**.
@@ -20,7 +20,7 @@ Last updated: 2026-12-01 (Study category and study engine; earlier: 2026-11-13 (
 - Monkey Island (Phaser game) lives in `games/monkey-island`, is built by `npm run build` into `public/monkey-island/`, and is served at `/monkey-island/`.
 - Key files:
   - `src/data/site.ts`: editable content, 3D model slots, `projectCategories` (themes, colours, models).
-  - `src/content/projects/*.md`: one file per project. Front matter: `stage` (prototype/production/shipped), `progress`, `links`, `category`. Link `href` may be a full URL or a path starting with `/`. Schema in `src/content.config.ts`.
+  - `src/content/projects/*.md`: one file per project. Front matter: `stage` (concept/prototype/product; renamed from prototype/production/shipped on 2026-12-02), `progress` (prototype stage only), `links`, `category`. Link `href` may be a full URL or a path starting with `/`. Schema in `src/content.config.ts`.
   - `src/pages/index.astro`: all five screens. `src/layouts/Base.astro`: monitor frame, bottom bar, CRT layer, per-category colour layers.
   - `src/scripts/`: `router`, `menu`, `projects`, `tv`, `static`, `crt`, `models`, plus `swipe` (phone gestures), `about` (About boot and counters) and `intro` (three-act intro).
   - `src/data/logo.ts`: traced outline of the AD monogram (`LOGO_OUTER`, `LOGO_HOLE`, `LOGO_ASPECT`) used to extrude the 3D logo.
@@ -54,7 +54,7 @@ Last updated: 2026-12-01 (Study category and study engine; earlier: 2026-11-13 (
 
 ### 3.4 About screen, intro and Reboot
 - About fits one screen with no scrolling, on desktop and phones (flexible stage, tightening rules at short heights). Measured OK at 1280x800, 1440x900, 1000x600, 375x812, 375x667, 390x844. Landscape phones are not designed or tested.
-- The 3D logo floats on the screen with no frame, with a soft pulsing glow behind it and a drop-shadow. "Factory output" counters (prototypes / in production / shipped) are counted from the projects collection and also switch the logo finish.
+- The 3D logo floats on the screen with no frame, with a soft pulsing glow behind it and a drop-shadow. "Factory output" counters (concepts / prototypes / products) are counted from the projects collection and also switch the logo finish.
 - Three-act intro (`intro.ts`): act 1 blue wireframe on white blueprint, act 2 concrete pour with flashing red lights and caution tape, act 3 CRT powers on and the metal logo drops, bounces, then flies to its resting spot in the About stage and hands over to the live stage logo. It plays on the first About visit per session. Overlay `#intro.intro-screen` is moved to `<body>`. States on `<html>`: `intro`, `intro-hold`, `boot`. Events: `intro:done` (detail `{handoff}`), `intro:replay`.
 - Session flags in `sessionStorage`: `adf-intro` (intro seen), `adf-booted`, `adf-boot`. The Reboot button (top right of the About screen) clears them and replays the intro.
 - Dev hook: `window.__intro.seek(t)` / `.pause(bool)` (dev builds only) for testing without waiting.
@@ -84,6 +84,16 @@ Last updated: 2026-12-01 (Study category and study engine; earlier: 2026-11-13 (
 - Rule: animate only `transform` and `opacity` so it stays on the GPU. Only the highlighted category's layer runs; the others are `animation-play-state: paused`. Phones drop about half the elements; reduced motion stops everything.
 - Positions for the equalizer and the drifting words come from a seeded random in Base.astro, so builds are stable. Study background was brightened (`bg` in site.ts, `--bg-floor`).
 - New category theme = add a block in Base.astro for its `theme` plus `.fx-*` CSS.
+
+### 3.9 Contact: the Wii Menu (`components/ContactMenu.astro`, `scripts/contact.ts`, end of `global.css`)
+- The Contact screen is a Wii Menu (a rotary dial was tried first on 2026-12-07 and dropped). A light screen inside the blue CRT, like the study labs. Plain HTML/CSS/SVG, no three.js.
+- Channels come from `site.contact.links` (`{ label, text, href, icon }`; `icon` is github, linkedin, youtube, instagram or mail) and `site.contact.email`. 12 slots; unused ones are drawn as empty channels (phones show 8). Tile colours are `.wii-ch[data-icon='...']` rules in `global.css`, so a new icon needs one rule there (and a symbol in `ContactMenu.astro` if it should have a logo).
+- Each channel is a real `<a>`. A plain click opens a launch popup (**Start** opens the link, **Wii Menu** closes it); ctrl/cmd/middle-click just follow the link. The Start button is a real anchor, so popup blockers never interfere.
+- Bar: the round left button shows the AD monogram (traced outline from `data/logo.ts`, drawn as an SVG path) instead of the Wii logo. It closes the popup (when already on the channels it just pings).
+- On Contact the site's own chrome is hidden (`html[data-pane='contact']` hides `.hud`, `.osd` and the phone `.snd-m`, and zeroes `--bar-h`). The slim bottom bar (`.wii-dock`) holds only the page links (Menu, About, Projects, Media), the same on desktop and phones; they carry `data-nav` so the router drives them. Messages is the first channel (mail icon); its popup has **Send Email** (mailto) and **Copy address**. Channel order is set by `ORDER` in `ContactMenu.astro`: Messages, LinkedIn, GitHub, Instagram, YouTube.
+- Esc closes the popup first (window capture handler in `contact.ts`, so it runs before the router); a second Esc goes back to the site menu.
+- Sizing uses container query units: `.wii` is `container-type: size`, and each tile is `container-type: inline-size`, so text and icons scale with their tile, including the big popup tile. Desktop tiles are 2:1 (slightly wider than the console's 16:9) to reach further across a wide screen; phones use 2 columns.
+- The `.wii` root carries `data-no-swipe` so touches in it never trigger swipe navigation.
 
 ## 4. Design decisions and why
 

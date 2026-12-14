@@ -1,13 +1,13 @@
 ---
 // One product on the line, shown as a carousel slide. The same component renders at three
-// levels of finish: sketched (prototype), under construction (production), lit solid (shipped).
+// levels of finish: sketched (concept), under construction (prototype), lit solid (product).
 // Kept deliberately light: a meta line, the title, a short summary, and at most one button.
 // Tags and extra links live on the project's own file page.
 interface Props {
   id: string;
   title: string;
   summary: string;
-  stage: 'prototype' | 'production' | 'shipped';
+  stage: 'concept' | 'prototype' | 'product';
   type: string;
   year: number;
   progress?: number;
@@ -19,7 +19,7 @@ const { id, title, summary, stage, type, year, progress = 0, links = [], image }
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const href = `${base}projects/${id}/`;
-const stageName = { prototype: 'Prototype', production: 'In production', shipped: 'Shipped' }[stage];
+const stageName = { concept: 'Concept', prototype: 'Prototype', product: 'Product' }[stage];
 const SEGMENTS = 10;
 const filled = Math.round((progress / 100) * SEGMENTS);
 
@@ -38,7 +38,7 @@ const primary = links[0] && {
     <p class="summary">{summary}</p>
 
     {
-      stage === 'production' && (
+      stage === 'prototype' && (
         <div class="meter" role="img" aria-label={`${progress} percent complete`}>
           {Array.from({ length: SEGMENTS }, (_, i) => (
             <span class:list={['seg', { on: i < filled }]} />
